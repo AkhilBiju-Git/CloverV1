@@ -1,0 +1,91 @@
+# Product categories and the product types we recognise in search queries.
+# Each product type maps to the words shoppers use for it. The longest match wins,
+# so "t shirt" is read as t_shirt, not shirt.
+# Every product in data/snapshot must use a category + product_type listed here.
+
+makeup:
+  label: Makeup
+  product_types:
+    eyeliner: [eyeliner, eye liner]
+    kajal: [kajal, kohl]
+    baby_kajal: [baby kajal]
+    mascara: [mascara]
+    lipstick: [lipstick, lip colour, lip color, lip crayon, lip tint]
+    lip_balm: [lip balm, lip butter]
+    foundation: [foundation]
+    compact: [compact, pressed powder]
+    concealer: [concealer]
+    blush: [blush, blusher]
+    nail_polish: [nail polish, nail paint, nail enamel]
+    primer: [primer]
+
+personal_care:
+  label: Personal Care
+  product_types:
+    shampoo: [shampoo]
+    conditioner: [conditioner, hair conditioner]
+    face_wash: [face wash, facewash, cleanser]
+    soap: [soap, bathing bar, bath bar]
+    body_wash: [body wash, shower gel]
+    hand_wash: [hand wash, handwash]
+    moisturizer: [moisturizer, moisturiser, body lotion, lotion, face cream, cream]
+    sunscreen: [sunscreen, sunblock]
+    toothpaste: [toothpaste]
+    toothbrush: [toothbrush]
+    deodorant: [deodorant, deo, antiperspirant]
+    hair_oil: [hair oil]
+    sanitary_pad: [sanitary pad, sanitary pads, sanitary napkin, sanitary napkins]
+    menstrual_cup: [menstrual cup]
+    diaper: [diaper, diapers, nappy, nappies]
+    baby_wipes: [baby wipes, wet wipes, wipes]
+
+home_cleaning:
+  label: Home Cleaning
+  product_types:
+    laundry_detergent: [detergent, laundry detergent, washing powder, laundry liquid]
+    dishwash: [dishwash, dish wash, dishwashing liquid, dish soap, dishwasher tablets]
+    floor_cleaner: [floor cleaner]
+    toilet_cleaner: [toilet cleaner]
+    surface_cleaner: [surface cleaner, multi surface cleaner, kitchen cleaner, glass cleaner]
+    fabric_conditioner: [fabric conditioner, fabric softener]
+
+kitchen:
+  label: Kitchen
+  product_types:
+    cutting_board: [cutting board, chopping board]
+    water_bottle: [water bottle, bottle]
+    lunch_box: [lunch box, tiffin]
+    cookware: [cookware, frying pan, pan, kadai, tawa, pressure cooker]
+    utensils: [spatula, ladle, utensils, cutlery]
+    straws: [straw, straws]
+    food_wrap: [cling wrap, cling film, beeswax wrap, food wrap, aluminium foil]
+    garbage_bags: [garbage bag, garbage bags, trash bags, bin bags]
+    kitchen_towels: [kitchen towel, kitchen towels, paper towel, paper towels, tissue roll]
+    scrubber: [scrub pad, scrubber, sponge]
+    storage_container: [container, containers, storage jar, jar, jars]
+
+clothing:
+  label: Clothing
+  product_types:
+    t_shirt: [t shirt, tshirt, tee]
+    shirt: [shirt]
+    jeans: [jeans, denim]
+    trousers: [trousers, pants, chinos]
+    kurta: [kurta, kurti]
+    dress: [dress]
+    innerwear: [underwear, innerwear, briefs, boxers, bra]
+    socks: [socks]
+    activewear: [activewear, track pants, joggers, leggings]
+
+appliances:
+  label: Appliances
+  product_types:
+    air_conditioner: [air conditioner, ac, split ac, window ac, inverter ac]
+    refrigerator: [refrigerator, fridge]
+    washing_machine: [washing machine]
+    ceiling_fan: [ceiling fan, fan, bldc fan]
+    led_bulb: [led bulb, bulb, led light]
+    water_heater: [geyser, water heater]
+    microwave: [microwave, oven]
+    television: [tv, television]
+    water_purifier: [water purifier, ro purifier]

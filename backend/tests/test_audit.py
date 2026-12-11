@@ -1,0 +1,81 @@
+from factories import make_product
+
+from clover.audit import audit
+
+
+def test_verified_certification_backs_matching_claim(rulebook):
+    eco = audit(
+        make_product(claims=["Certified organic"], certifications=[{"id": "cosmos_organic", "verified": True}]),
+        rulebook,
+    )
+    assert eco.score == 40 + 40
+    assert eco.verdict == "verified"
+    assert any(f.kind == "positive" and "backed by COSMOS Organic" in f.title for f in eco.findings)
+
+
+def test_chemical_free_is_misleading(rulebook):
+    eco = audit(make_product(claims=["100% Chemical-Free", "All natural ingredients"]), rulebook)
+    assert eco.verdict == "misleading"
+    assert eco.score == 40 - 20 - 6
+    assert eco.findings[0].kind == "violation"
+
+
+def test_unconfirmed_certification_earns_nothing(rulebook):
+    eco = audit(
+        make_product(claims=["Natural"], certifications=[{"id": "cosmos_natural", "verified": False}]),
+        rulebook,
+    )
+    assert eco.score == 40 - 6
+    assert eco.verdict == "unverified_claims"
+    assert eco.certifications[0].points == 0
+
+
+def test_certification_outside_its_category_is_ignored(rulebook):
+    eco = audit(make_product(certifications=[{"id": "gots", "verified": True}]), rulebook)  # GOTS is for textiles
+    assert eco.score == 40
+    assert eco.verdict == "no_claims"
+    assert eco.findings[0].kind == "info"
+
+
+def test_extra_certifications_have_diminishing_returns(rulebook):
+    eco = audit(
+        make_product(certifications=[{"id": "leaping_bunny", "verified": True}, {"id": "cosmos_organic", "verified": True}]),
+        rulebook,
+    )
+    assert eco.score == 40 + 40 + 20 * 0.5
+
+
+def test_some_claims_backed_some_not_is_partly_verified(rulebook):
+    eco = audit(
+        make_product(claims=["Cruelty-free", "100% vegan"], certifications=[{"id": "peta_bwb", "verified": True}]),
+        rulebook,
+    )
+    assert eco.verdict == "partly_verified"
+    assert eco.score == 40 + 10 - 4
+
+
+def test_penalties_are_capped(rulebook):
+    eco = audit(make_product(claims=["Chemical free", "Organic", "Compostable", "Carbon neutral"]), rulebook)
+    assert eco.breakdown.penalties == -40
+    assert eco.score == 0
+
+
+def test_bee_label_backs_energy_claim(rulebook):
+    eco = audit(
+        make_product(
+            category="appliances",
+            product_type="air_conditioner",
+            quantity={"value": 1, "unit": "pcs"},
+            claims=["Energy efficient"],
+            certifications=[{"id": "bee_5_star", "verified": True}],
+        ),
+        rulebook,
+    )
+    assert eco.score == 80
+    assert eco.verdict == "verified"
+
+
+def test_claim_phrases_match_whole_words_only(rulebook):
+    assert [t.id for t in rulebook.match_claim("Eco-Friendly packaging")] == ["eco_generic"]
+    assert rulebook.match_claim("With green tea extract") == []
+    assert rulebook.match_claim("Supernatural shine") == []

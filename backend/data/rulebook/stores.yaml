@@ -1,0 +1,11 @@
+# Stores we compare. Keys are used in data/snapshot listings.
+amazon_in:
+  name: Amazon.in
+flipkart:
+  name: Flipkart
+nykaa:
+  name: Nykaa
+myntra:
+  name: Myntra
+brand_site:
+  name: Brand store

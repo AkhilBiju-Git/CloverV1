@@ -1,0 +1,71 @@
+# Online stores used for live internet search and product link checking.
+# Add any new Shopify store below (either `- domain: yourstore.com` + `name: Your Store`,
+# or a plain `- yourstore.com`) without editing Python code.
+
+shopify_stores:
+  # Skincare, beauty & personal care D2C brands
+  - domain: beminimalist.co
+    name: Minimalist
+    categories: [personal_care]
+  - domain: dotandkey.com
+    name: Dot & Key
+    categories: [personal_care]
+  - domain: plumgoodness.com
+    name: Plum
+    categories: [personal_care, makeup]
+  - domain: juicychemistry.com
+    name: Juicy Chemistry
+    categories: [personal_care, makeup]
+  - domain: mcaffeine.com
+    name: mCaffeine
+    categories: [personal_care]
+  - domain: mamaearth.in
+    name: Mamaearth
+    categories: [personal_care, makeup]
+  - domain: soultree.in
+    name: SoulTree
+    categories: [makeup, personal_care]
+  - domain: vilvahstore.com
+    name: Vilvah
+    categories: [personal_care]
+  - domain: earthrhythm.com
+    name: Earth Rhythm
+    categories: [personal_care, makeup]
+  - domain: rusticart.in
+    name: Rustic Art
+    categories: [personal_care, home_cleaning]
+  - domain: khadinatural.com
+    name: Khadi Natural
+    categories: [personal_care]
+  - domain: biotique.com
+    name: Biotique
+    categories: [personal_care, makeup]
+
+  # Zero-waste & eco home / kitchen / clothing
+  - domain: letsbeco.com
+    name: Beco
+    categories: [personal_care, home_cleaning, kitchen]
+  - domain: barenecessities.in
+    name: Bare Necessities
+    categories: [personal_care, home_cleaning, kitchen]
+  - domain: brownliving.in
+    name: Brown Living
+    categories: [personal_care, home_cleaning, kitchen, clothing, makeup]
+  - domain: thebetterhome.com
+    name: The Better Home
+    categories: [home_cleaning, kitchen]
+  - domain: borngood.in
+    name: Born Good
+    categories: [home_cleaning]
+  - domain: koparoclean.com
+    name: Koparo
+    categories: [home_cleaning]
+  - domain: phool.co
+    name: Phool
+    categories: [home_cleaning, personal_care]
+  - domain: nonasties.in
+    name: No Nasties
+    categories: [clothing]
+
+# Optional extra host -> store_id overrides (or host -> {id, name}).
+extra_hosts: {}

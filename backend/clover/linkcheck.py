@@ -1,0 +1,172 @@
+"""Checks a product link: the snapshot first, else the live store page.
+
+Shared by POST /api/check-link and the WhatsApp bot. Live results run through the same rulebook as the snapshot,
+but nothing on a live page is "verified": we haven't checked its certifications (the AI step comes later).
+"""
+
+import hashlib
+import re
+import time
+from collections import OrderedDict
+from collections.abc import Callable
+from urllib.parse import urlparse
+
+from .catalog import Catalog, canonical_url
+from .live.storepage import FetchError, Page, PageDetails, fetch_page, read_details, read_offer
+from .models import LinkCheckResponse, Listing, Product, Quantity, Weights
+from .rank import in_context
+from .rulebook import load_live_stores
+from .search import parse_query
+
+# Stores whose pages we read live (dl.flipkart.com is the Flipkart app's share link).
+# Myntra refuses automated requests.
+LIVE_HOSTS = {
+    "amazon.in": "amazon_in",
+    "amzn.in": "amazon_in",
+    "flipkart.com": "flipkart",
+    "dl.flipkart.com": "flipkart",
+    "nykaa.com": "nykaa",
+    **load_live_stores().hosts,
+}
+CACHE_SECONDS = 30 * 60
+CACHE_SIZE = 256
+
+NOT_SUPPORTED = "We can check Amazon.in, Flipkart, Nykaa and supported eco brand links for now, plus every product in our snapshot."
+UNREACHABLE = "We couldn't open that page just now. Please try again in a minute."
+NO_PRODUCT = "We couldn't find a product on that page."
+LIVE_NOTE = (
+    "Read from the store page just now. We haven't checked this product's certifications, "
+    "so its eco claims count as unverified."
+)
+_UNIT_FAMILY = {"ml": "volume", "l": "volume", "g": "weight", "kg": "weight", "pcs": "count"}
+
+
+def live_store(url: str) -> str | None:
+    """The store id for a link we may fetch, or None. Only exact store hosts on the default port qualify."""
+    parts = urlparse(url)
+    if parts.scheme not in ("http", "https") or not parts.hostname or parts.port:
+        return None
+    return LIVE_HOSTS.get(parts.hostname.lower().removeprefix("www."))
+
+
+class LinkChecker:
+    def __init__(self, catalog: Catalog, fetch: Callable[..., Page] = fetch_page):
+        self.catalog = catalog
+        self.fetch = fetch
+        self._cache: OrderedDict[str, tuple[float, Product]] = OrderedDict()
+
+    def check(self, url: str, weights: Weights) -> LinkCheckResponse:
+        url = url.strip()
+        product, message = self.catalog.find_by_url(url), None
+        if product is None:
+            product, message = self._live(url)
+        if product is None:
+            return LinkCheckResponse(
+                found=False, source=None, message=message, product=None, alternatives=[], weights=weights,
+                dataset=self.catalog.dataset,
+            )
+        result, alternatives = in_context(self.catalog, product, weights)
+        live = product.id not in self.catalog.products
+        return LinkCheckResponse(
+            found=True, source="live" if live else "snapshot", message=LIVE_NOTE if live else None,
+            product=result, alternatives=alternatives, weights=weights, dataset=self.catalog.dataset,
+        )
+
+    def _live(self, url: str) -> tuple[Product | None, str | None]:
+        hit = self._cache.get(url)
+        if hit and time.monotonic() - hit[0] < CACHE_SECONDS:
+            return hit[1], None
+        product, message = self._read(url)
+        if product is not None:  # don't remember failures: they are often a passing network problem
+            self._cache[url] = (time.monotonic(), product)
+            while len(self._cache) > CACHE_SIZE:
+                self._cache.popitem(last=False)
+        return product, message
+
+    def _read(self, url: str) -> tuple[Product | None, str | None]:
+        if live_store(url) is None:
+            return None, NOT_SUPPORTED
+        try:
+            page = self.fetch(url, allowed=lambda u: live_store(u) is not None, timeout=10)
+        except FetchError:
+            return None, UNREACHABLE
+        known = self.catalog.find_by_url(page.url)  # a share link that leads to a snapshot product
+        if known is not None:
+            return known, None
+        return build_live_product(page, self.catalog, fallback_store=live_store(url))
+
+    def _quantity(self, details: PageDetails, category: str, product_type: str) -> Quantity | None:
+        return match_peer_quantity(details, self.catalog, category, product_type)
+
+
+def match_peer_quantity(
+    details: PageDetails, catalog: Catalog, category: str, product_type: str
+) -> Quantity | None:
+    """The pack size, kept only when it measures the same thing as similar products (ml vs ml, not ml vs pcs)."""
+    if details.size is None:
+        return None
+    value, unit = details.size
+    peer_units = {
+        _UNIT_FAMILY[p.quantity.unit] for p in catalog.products.values()
+        if p.category == category and p.product_type == product_type and p.quantity
+    }
+    return Quantity(value=value, unit=unit) if peer_units == {_UNIT_FAMILY[unit]} else None
+
+
+def build_live_product(
+    page: Page,
+    catalog: Catalog,
+    *,
+    fallback_store: str | None = None,
+    category_filter: str | None = None,
+    allowed_types: tuple[tuple[str, str], ...] = (),
+) -> tuple[Product | None, str | None]:
+    """Parse a fetched store page into a Product, or return (None, reason)."""
+    details, offer = read_details(page.html, page.url), read_offer(page.html, page.url)
+    if details is None or not offer.price:
+        return None, NO_PRODUCT
+    rb = catalog.rulebook
+    types = parse_query(details.name, rb, category_filter).product_types
+    if not types:
+        return None, f'We found "{details.name}", but we don\'t compare that kind of product yet.'
+    if allowed_types:
+        matching = [t for t in types if t in allowed_types]
+        if not matching:
+            return None, f'"{details.name}" is a different product type.'
+        category, product_type = matching[0]
+    else:
+        category, product_type = types[0]
+    store = live_store(page.url) or fallback_store
+    if store is None:
+        return None, NOT_SUPPORTED
+    return Product(
+        id="live-" + hashlib.sha1(canonical_url(page.url).encode()).hexdigest()[:12],
+        name=details.name,
+        brand=details.brand or "Unknown brand",
+        category=category,
+        product_type=product_type,
+        quantity=match_peer_quantity(details, catalog, category, product_type),
+        image_url=details.image_url,
+        claims=claim_excerpts(details, rb.match_claim),
+        listings=[Listing(
+            store=store,
+            url=page.url,
+            price=offer.price,
+            mrp=offer.mrp or None,
+            rating=offer.rating,
+            review_count=offer.review_count or 0,
+            in_stock=offer.in_stock is not False,
+        )],
+    ), None
+
+
+def claim_excerpts(details: PageDetails, match: Callable[[str], list]) -> list[str]:
+    """Short excerpts holding a claim the rulebook knows: the title, then description sentences and phrases."""
+    parts = [details.name, *re.split(r"(?<=[.!?])\s+|\s*[•|;\n]\s*", details.description)]
+    out: list[str] = []
+    for part in parts:
+        pieces = [part] if len(part) <= 200 else part.split(",")  # long sentences: look at each phrase
+        for piece in (p.strip() for p in pieces):
+            if piece and len(piece) <= 200 and piece not in out and match(piece):
+                out.append(piece)
+    return out[:8]

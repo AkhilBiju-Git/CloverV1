@@ -1,0 +1,142 @@
+{
+  "kind": "snapshot",
+  "captured_at": "2026-12-09",
+  "note": "Real listings captured by hand from Nykaa, Flipkart and brand sites. Prices and ratings change daily; refresh before the demo. Certifications are checked in each issuer's public registry; 'evidence' says what we found. Claims are short verbatim excerpts from the listing.",
+  "products": [
+    {
+      "id": "juicy-chemistry-organic-daily-shampoo",
+      "name": "Juicy Chemistry Organic Moisturising Daily Use Shampoo",
+      "brand": "Juicy Chemistry",
+      "category": "personal_care",
+      "product_type": "shampoo",
+      "quantity": {"value": 200, "unit": "ml"},
+      "image_url": "https://images-static.nykaa.com/media/catalog/product/tr:h-800,w-800,cm-pad_resize/0/b/0b64d84JUICY00000076_s1.jpg",
+      "claims": ["Certified Organic", "free from harsh chemicals"],
+      "certifications": [
+        {"id": "cosmos_organic", "verified": true, "evidence": "https://www.cosmos-standard.org/en/databases/products-directory/?brand=208049 (Organic Moisturising Daily Use Shampoo, COSMOS ORGANIC, certified by Ecocert Greenlife)"},
+        {"id": "peta_bwb", "verified": true, "evidence": "https://crueltyfree.peta.org/company/juicy-chemistry/"}
+      ],
+      "listings": [
+        {"store": "brand_site", "url": "https://juicychemistry.com/products/moisturising-daily-use-shampoo", "price": 549, "mrp": 599, "rating": 4.2, "review_count": 645, "in_stock": false},
+        {"store": "nykaa", "url": "https://www.nykaa.com/juicy-chemistry-moisturising-daily-use-shampoo/p/7408373", "price": 509, "mrp": 599, "rating": 4.1, "review_count": 21, "in_stock": false}
+      ]
+    },
+    {
+      "id": "rustic-art-aloe-clary-sage-shampoo",
+      "name": "Rustic Art Organic Aloe Clary Sage Shampoo",
+      "brand": "Rustic Art",
+      "category": "personal_care",
+      "product_type": "shampoo",
+      "quantity": {"value": 210, "unit": "ml"},
+      "image_url": "https://images-static.nykaa.com/media/catalog/product/tr:h-800,w-800,cm-pad_resize/5/8/58332fc8906108250250_1.jpg",
+      "claims": [
+        "Organic, all-natural soothing shampoo",
+        "completely biodegradable",
+        "100% natural, vegan, cruelty-free and sustainable"
+      ],
+      "certifications": [
+        {"id": "peta_bwb", "verified": true, "evidence": "https://crueltyfree.peta.org/company/rustic-art/"}
+      ],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/rustic-art-aloe-clary-sage-shampoo-210gm-new/p/itm0667c6b943f5e?pid=SMPGH83DHWHWSBAB", "price": 390, "mrp": 400, "rating": 4.1, "review_count": 4946},
+        {"store": "nykaa", "url": "https://www.nykaa.com/rustic-art-aloe-clary-sage-shampoo-175gm/p/476620", "price": 400, "mrp": 400, "rating": 4.2, "review_count": 377}
+      ]
+    },
+    {
+      "id": "love-beauty-planet-argan-lavender-shampoo",
+      "name": "Love Beauty & Planet Argan Oil and Lavender Sulphate Free Shampoo",
+      "brand": "Love Beauty & Planet",
+      "category": "personal_care",
+      "product_type": "shampoo",
+      "quantity": {"value": 400, "unit": "ml"},
+      "image_url": "https://images-static.nykaa.com/media/catalog/product/tr:h-800,w-800,cm-pad_resize/d/0/d06aedf8901030755835_1.jpg",
+      "claims": ["Sulphate Free"],
+      "certifications": [
+        {"id": "peta_bwb", "verified": true, "evidence": "https://crueltyfree.peta.org/company/love-beauty-and-planet-unilever/"}
+      ],
+      "listings": [
+        {"store": "nykaa", "url": "https://www.nykaa.com/love-beauty-planet-argan-oil-and-lavender-sulfate-free-smooth-and-serene-shampoo/p/4243575?skuId=575169", "price": 414, "mrp": 690, "rating": 4.4, "review_count": 106237}
+      ]
+    },
+    {
+      "id": "mamaearth-onion-shampoo",
+      "name": "Mamaearth Onion Shampoo with Onion & Plant Keratin",
+      "brand": "Mamaearth",
+      "category": "personal_care",
+      "product_type": "shampoo",
+      "quantity": {"value": 600, "unit": "ml"},
+      "image_url": "https://images-static.nykaa.com/media/catalog/product/tr:h-800,w-800,cm-pad_resize/6/f/6fa60d9MAMAE00000095_1.jpg",
+      "claims": [
+        "known for its focus on natural and toxin-free products",
+        "highlighting its eco-friendly practices"
+      ],
+      "certifications": [
+        {"id": "peta_bwb", "verified": true, "evidence": "https://crueltyfree.peta.org/company/mamaearth/"}
+      ],
+      "listings": [
+        {"store": "nykaa", "url": "https://www.nykaa.com/mamaearth-onion-shampoo-for-hair-growth-hair-fall-control-with-onion-plant-keratin/p/3985404?skuId=7731287", "price": 450, "mrp": 899, "rating": 4.2, "review_count": 68747},
+        {"store": "flipkart", "url": "https://www.flipkart.com/mamaearth-onion-shampoo-growth-hair-fall-control-plant-keratin/p/itmd65ab71faa0eb?pid=SMPGGSJHRHHHYWRG", "price": 627, "mrp": 899, "rating": 4.2, "review_count": 424683}
+      ]
+    },
+    {
+      "id": "khadi-natural-amla-bhringraj-shampoo",
+      "name": "Khadi Natural Amla & Bhringraj Hair Cleanser",
+      "brand": "Khadi Natural",
+      "category": "personal_care",
+      "product_type": "shampoo",
+      "quantity": {"value": 210, "unit": "ml"},
+      "image_url": "https://images-static.nykaa.com/media/catalog/product/tr:h-800,w-800,cm-pad_resize/4/e/4efd5c48906014451574_1.jpg",
+      "claims": ["SLS Paraben Free"],
+      "certifications": [
+        {"id": "peta_bwb", "verified": true, "evidence": "https://crueltyfree.peta.org/company/khadi-natural-healthcare/"}
+      ],
+      "listings": [
+        {"store": "nykaa", "url": "https://www.nykaa.com/khadi-natural-amla-bhringraj-hair-cleanser-for-hair-growth/p/2280", "price": 263, "mrp": 399, "rating": 4.3, "review_count": 16445}
+      ]
+    },
+    {
+      "id": "biotique-bio-kelp-shampoo",
+      "name": "Biotique Bio Kelp Protein Shampoo for Falling Hair",
+      "brand": "Biotique",
+      "category": "personal_care",
+      "product_type": "shampoo",
+      "quantity": {"value": 650, "unit": "ml"},
+      "image_url": "https://images-static.nykaa.com/media/catalog/product/tr:h-800,w-800,cm-pad_resize/7/f/7f5f6698904317300308a_1.jpg",
+      "claims": [],
+      "certifications": [],
+      "listings": [
+        {"store": "nykaa", "url": "https://www.nykaa.com/biotique-bio-kelp-protein-shampoo-for-falling-hair-intensive-hair-growth-treatment-conf/p/357142", "price": 296, "mrp": 780, "rating": 4.2, "review_count": 273856}
+      ]
+    },
+    {
+      "id": "dove-intense-repair-shampoo",
+      "name": "Dove Intense Repair Shampoo",
+      "brand": "Dove",
+      "category": "personal_care",
+      "product_type": "shampoo",
+      "quantity": {"value": 180, "unit": "ml"},
+      "image_url": "https://images-static.nykaa.com/media/catalog/product/tr:h-800,w-800,cm-pad_resize/8/a/8aa8d8f8901030704659_1.jpg",
+      "claims": [],
+      "certifications": [
+        {"id": "peta_bwb", "verified": true, "evidence": "https://crueltyfree.peta.org/company/dove-unilever/"}
+      ],
+      "listings": [
+        {"store": "nykaa", "url": "https://www.nykaa.com/dove-intense-repair-shampoo/p/5950?skuId=1449", "price": 189, "mrp": 189, "rating": 4.4, "review_count": 127137}
+      ]
+    },
+    {
+      "id": "head-shoulders-smooth-silky-shampoo",
+      "name": "Head & Shoulders Smooth and Silky Anti-Dandruff Shampoo",
+      "brand": "Head & Shoulders",
+      "category": "personal_care",
+      "product_type": "shampoo",
+      "quantity": {"value": 180, "unit": "ml"},
+      "image_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/shampoo/y/d/6/-original-imahf83shxgzegyz.jpeg?q=70",
+      "claims": [],
+      "certifications": [],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/head-shoulders-smooth-silky-anti-dandruff-shampoo-all-hair-types/p/itmf4w5schj8hvte?pid=SMPETEEWDNQYFPHZ", "price": 248, "mrp": 250, "rating": 4.4, "review_count": 140981}
+      ]
+    }
+  ]
+}

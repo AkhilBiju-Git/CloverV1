@@ -1,0 +1,87 @@
+{
+  "kind": "snapshot",
+  "captured_at": "2026-12-09",
+  "note": "Real listings captured by hand from Myntra and brand sites. Prices and ratings change daily; refresh before the demo. GOTS is credited only when the listing names a licence we can find in the GOTS database: Bestseller A/S (owner of Jack & Jones and Vero Moda) is listed there, but those listings name no licence, so they aren't credited. The GOTS database says certification bodies are still moving data into it, so a missing entry means 'not confirmed', not 'not certified'.",
+  "products": [
+    {
+      "id": "no-nasties-white-fitted-tee",
+      "name": "No Nasties White Fitted Organic Cotton Tee",
+      "brand": "No Nasties",
+      "category": "clothing",
+      "product_type": "t_shirt",
+      "quantity": {"value": 1, "unit": "pcs"},
+      "claims": [
+        "certified organic, certified fair trade, vegan, carbon negative",
+        "100% organic cotton fabric",
+        "actually sustainable"
+      ],
+      "certifications": [
+        {"id": "gots", "verified": true, "evidence": "Product page names its maker Mila Fair Clothings Pvt Ltd, GOTS licence GOTS-10463; the GOTS certified suppliers database (global-standards.org/suppliers/certified-suppliers?q=GOTS-10463) lists that licence for men's apparel, checked 2026-12-09"}
+      ],
+      "listings": [
+        {"store": "brand_site", "url": "https://www.nonasties.in/products/white-fitted-organic-cotton-t-shirt-for-men-online", "price": 1799, "mrp": 1799}
+      ]
+    },
+    {
+      "id": "jack-jones-organic-cotton-logo-tee",
+      "name": "Jack & Jones Men Logo Printed Organic Cotton T-shirt",
+      "brand": "Jack & Jones",
+      "category": "clothing",
+      "product_type": "t_shirt",
+      "quantity": {"value": 1, "unit": "pcs"},
+      "claims": [
+        "Organic Cotton T-shirt",
+        "100% Cotton - Organic Direct to Farm"
+      ],
+      "certifications": [],
+      "listings": [
+        {"store": "myntra", "url": "https://www.myntra.com/42019729", "price": 623, "mrp": 1199, "rating": 4.3, "review_count": 129}
+      ]
+    },
+    {
+      "id": "vero-moda-organic-cotton-tee",
+      "name": "Vero Moda Women Organic Cotton T-shirt",
+      "brand": "Vero Moda",
+      "category": "clothing",
+      "product_type": "t_shirt",
+      "quantity": {"value": 1, "unit": "pcs"},
+      "claims": [
+        "Organic Cotton T-shirt",
+        "100% Cotton - Organic"
+      ],
+      "certifications": [],
+      "listings": [
+        {"store": "myntra", "url": "https://www.myntra.com/45303045", "price": 629, "mrp": 1499, "rating": 4.5, "review_count": 45}
+      ]
+    },
+    {
+      "id": "togs-terre-oversized-organic-cotton-tee",
+      "name": "TOGS & TERRE Graphic Printed Oversized Organic Cotton T-shirt",
+      "brand": "TOGS & TERRE",
+      "category": "clothing",
+      "product_type": "t_shirt",
+      "quantity": {"value": 1, "unit": "pcs"},
+      "claims": [
+        "Oversized Organic Cotton T-shirt",
+        "Knitted organic cotton fabric"
+      ],
+      "certifications": [],
+      "listings": [
+        {"store": "myntra", "url": "https://www.myntra.com/34955438", "price": 346, "mrp": 1499, "rating": 4.3, "review_count": 6509}
+      ]
+    },
+    {
+      "id": "jockey-combed-cotton-round-neck-tee",
+      "name": "Jockey Combed Cotton Rich Round Neck Half Sleeve T-shirt",
+      "brand": "Jockey",
+      "category": "clothing",
+      "product_type": "t_shirt",
+      "quantity": {"value": 1, "unit": "pcs"},
+      "claims": [],
+      "certifications": [],
+      "listings": [
+        {"store": "myntra", "url": "https://www.myntra.com/1898609", "price": 599, "mrp": 599, "rating": 4.4, "review_count": 21452}
+      ]
+    }
+  ]
+}

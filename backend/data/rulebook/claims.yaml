@@ -1,0 +1,142 @@
+# Claim rules: how marketing claims on a listing affect the Eco Score.
+#
+# How a score is built (see clover/audit.py):
+#   score = baseline
+#         + points from verified, relevant certifications (best one counts fully,
+#           then each next one counts less: cert_weights)
+#         - penalties for claims that can't be true or have no proof (capped at max_penalty)
+#
+# kind:
+#   false_absolute  can never be true -> always a violation, product is marked "misleading"
+#   needs_proof     specific claim -> fine if a verified certification backs it, else penalised
+#   vague           generic green talk -> same, but worded as "vague claim"
+# A certification backs a claim when its `substantiates` list in certifications.yaml includes the tag.
+# Phrases are matched as whole words, ignoring case and hyphens ("Eco-Friendly" = "eco friendly").
+
+scoring:
+  baseline: 40
+  cert_weights: [1.0, 0.5, 0.25]
+  max_penalty: 40
+  source: CCPA Guidelines for Prevention and Regulation of Greenwashing or Misleading Environmental Claims (India, Oct 2024)
+
+tags:
+  chemical_free:
+    kind: false_absolute
+    label: Chemical-free
+    phrases: [chemical free, no chemicals, zero chemicals, "0% chemicals", free from chemicals]
+    penalty: 20
+    why: Everything, including water, plant oils and herbal extracts, is made of chemicals, so no product can be chemical-free. An absolute claim like this can never be substantiated.
+
+  zero_impact:
+    kind: false_absolute
+    label: Zero impact
+    phrases: [zero impact, no environmental impact, zero environmental impact, "100% eco friendly", "100% green"]
+    penalty: 20
+    why: Every manufactured product has some environmental impact. Absolute claims like this can't be substantiated.
+
+  eco_generic:
+    kind: vague
+    label: Generic green claim
+    phrases:
+      - eco friendly
+      - ecofriendly
+      - eco conscious
+      - environment friendly
+      - environmentally friendly
+      - earth friendly
+      - planet friendly
+      - nature friendly
+      - good for the planet
+      - kind to the planet
+      - minimal impact
+      - sustainable
+      - sustainably
+      - clean beauty
+      - green product
+      - go green
+    penalty: 6
+    why: Generic terms like "eco-friendly" or "sustainable" must come with a specific qualifier and evidence.
+
+  natural:
+    kind: needs_proof
+    label: Natural
+    phrases: [natural, all natural, "100% natural", "99% natural", nature based, herbal, "100% herbal", plant based, plant powered, plant derived]
+    penalty: 6
+    why: '"Natural", "herbal" or "plant-based" must be qualified and backed by a recognised standard or evidence.'
+
+  organic:
+    kind: needs_proof
+    label: Organic
+    phrases: [organic]
+    penalty: 10
+    why: '"Organic" requires certification of the organic content.'
+
+  cruelty_free:
+    kind: needs_proof
+    label: Cruelty-free
+    phrases: [cruelty free, not tested on animals, no animal testing]
+    penalty: 6
+    why: Cruelty-free claims should be backed by an independent cruelty-free programme.
+
+  vegan:
+    kind: needs_proof
+    label: Vegan
+    phrases: [vegan, "100% vegan"]
+    penalty: 4
+    why: Vegan claims should be backed by a vegan certification.
+
+  non_toxic:
+    kind: needs_proof
+    label: Non-toxic
+    phrases: [non toxic, nontoxic, toxin free, toxic free]
+    penalty: 8
+    why: '"Non-toxic" needs independent testing or certification against harmful substances.'
+
+  biodegradable:
+    kind: needs_proof
+    label: Biodegradable
+    phrases: [biodegradable]
+    penalty: 8
+    why: Biodegradability depends on test conditions and time frame, and needs test evidence or certification.
+
+  compostable:
+    kind: needs_proof
+    label: Compostable
+    phrases: [compostable, home compostable]
+    penalty: 10
+    why: Compostable claims need certification to a composting standard (e.g. IS/ISO 17088, EN 13432).
+
+  recyclable:
+    kind: needs_proof
+    label: Recyclable
+    phrases: [recyclable, "100% recyclable"]
+    penalty: 4
+    why: Recyclable claims need to say what is recyclable and be backed by evidence.
+
+  recycled:
+    kind: needs_proof
+    label: Recycled content
+    phrases: [recycled, made from recycled]
+    penalty: 6
+    why: Recycled-content claims need chain-of-custody certification.
+
+  plastic_free:
+    kind: needs_proof
+    label: Plastic-free
+    phrases: [plastic free, zero plastic, no plastic]
+    penalty: 6
+    why: Plastic-free claims need evidence covering the product and its packaging.
+
+  carbon_neutral:
+    kind: needs_proof
+    label: Carbon neutral
+    phrases: [carbon neutral, climate neutral, net zero, carbon negative, climate positive]
+    penalty: 10
+    why: Carbon-neutral claims usually rely on offsets and need independent verification of the footprint and offsets.
+
+  energy_efficient:
+    kind: needs_proof
+    label: Energy efficient
+    phrases: [energy efficient, energy saving, power saving]
+    penalty: 4
+    why: Energy-efficiency claims should be backed by an official efficiency rating.

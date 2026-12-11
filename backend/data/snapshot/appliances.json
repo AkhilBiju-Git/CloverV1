@@ -1,0 +1,106 @@
+{
+  "kind": "snapshot",
+  "captured_at": "2026-12-09",
+  "note": "Real Flipkart listings for 1.5-ton inverter split ACs, captured by hand. Prices and ratings change daily; refresh before the demo. Star ratings were checked by model number in the BEE star label register (beestarlabel.com/SearchCompare, Room Air Conditioner (Variable Speed)); each register entry's ISEER and yearly kWh match the listing.",
+  "products": [
+    {
+      "id": "godrej-1-5-ton-5-star-inverter-ac",
+      "name": "Godrej 1.5 Ton 5 Star Split Inverter AC (2026)",
+      "brand": "Godrej",
+      "category": "appliances",
+      "product_type": "air_conditioner",
+      "quantity": {"value": 1, "unit": "pcs"},
+      "image_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/air-conditioner-new/c/6/r/-resized-original-imahhve3ptchzx8d.jpeg?q=70",
+      "claims": [],
+      "certifications": [
+        {"id": "bee_5_star", "verified": true, "evidence": "BEE register lists Godrej HIC 18J5TG (listing model 'AC 1.5T EC HIC 18J5TG WA') as 5 star, ISEER 5.65, 657.81 kWh/year, valid till 31-12-2027; checked 2026-12-09"}
+      ],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/godrej-2026-model-1-5-ton-5-star-split-inverter-5-in-1-convertible-ai-powered-heavy-duty-cooling-52-degree-celsius-i-sense-technology-ac/p/itm71ff06cea3b01?pid=ACNHKCMMSVWJDAFC", "price": 35908, "mrp": 52000, "rating": 4.1, "review_count": 15575}
+      ]
+    },
+    {
+      "id": "panasonic-1-5-ton-5-star-inverter-ac",
+      "name": "Panasonic 1.5 Ton 5 Star Split Inverter AC (2026)",
+      "brand": "Panasonic",
+      "category": "appliances",
+      "product_type": "air_conditioner",
+      "quantity": {"value": 1, "unit": "pcs"},
+      "image_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/air-conditioner-new/o/g/w/-resized-original-imahha9x7657ayms.jpeg?q=70",
+      "claims": [],
+      "certifications": [
+        {"id": "bee_5_star", "verified": true, "evidence": "BEE register lists Panasonic CS-NU18BKY5WX/CU-NU18BKY5WX as 5 star, ISEER 5.8, 681.01 kWh/year, valid till 31-12-2027; checked 2026-12-09"}
+      ],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/panasonic-2026-model-1-5-ton-5-star-split-inverter-wi-fi-smart-dustbuster-tech-matter-enabled-ai-higher-airflow-4-way-swing-cools-55-deg-c-copper-condenser-8in1-convertible-pm0-1-filter-ac/p/itmc906016840684?pid=ACNHJZN5F8GKZ59X", "price": 49990, "mrp": 63500, "rating": 4.3, "review_count": 24813}
+      ]
+    },
+    {
+      "id": "samsung-bespoke-1-5-ton-4-star-inverter-ac",
+      "name": "Samsung Bespoke AI 1.5 Ton 4 Star Split Inverter AC (2026)",
+      "brand": "Samsung",
+      "category": "appliances",
+      "product_type": "air_conditioner",
+      "quantity": {"value": 1, "unit": "pcs"},
+      "image_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/air-conditioner-new/a/d/r/-resized-original-imahmd3yzeyfgxxk.jpeg?q=70",
+      "claims": ["Inverter with Wi-fi Energy Saving"],
+      "certifications": [
+        {"id": "bee_4_star", "verified": true, "evidence": "BEE register lists Samsung AR50H18D14HNNA as 4 star, ISEER 5.15, 713.57 kWh/year, valid till 31-12-2027; checked 2026-12-09"}
+      ],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/samsung-bespoke-ai-2026-model-1-5-ton-4-star-split-inverter-wi-fi-energy-saving-voice-control-powerful-cooling-copper-way-swing-5-step-convertible-ac/p/itmad2d82f53af1e?pid=ACNHJ8S6N8YW8WBC", "price": 39990, "mrp": 82990, "rating": 4.2, "review_count": 9378}
+      ]
+    },
+    {
+      "id": "lg-1-5-ton-3-star-inverter-ac",
+      "name": "LG 1.5 Ton 3 Star Split Smart Inverter AC (2026)",
+      "brand": "LG",
+      "category": "appliances",
+      "product_type": "air_conditioner",
+      "quantity": {"value": 1, "unit": "pcs"},
+      "image_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/air-conditioner-new/c/a/j/-resized-original-imahknwxtemh8jpj.jpeg?q=70",
+      "claims": [
+        "Faster Cooling and Energy Saving",
+        "utilizes eco-friendly R32 refrigerant"
+      ],
+      "certifications": [
+        {"id": "bee_3_star", "verified": false, "evidence": "Listing gives no model number, so it couldn't be looked up in the BEE register (beestarlabel.com); checked 2026-12-09"}
+      ],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/lg-2026-model-1-5-ton-3-star-split-smart-inverter-wi-fi-faster-cooling-energy-saving-manager-ai-convertible-6-in-1-cooling-4-way-air-swing-hd-filter-anti-virus-protection-cools-55-degree-celsius-him-clean-viraat-mode-diet-plus-ac/p/itmd42f263e5bd1b?pid=ACNHJ8MEZZMTNGGH", "price": 40490, "mrp": 80290, "rating": 4.1, "review_count": 46674}
+      ]
+    },
+    {
+      "id": "lloyd-1-5-ton-3-star-inverter-ac",
+      "name": "Lloyd 1.5 Ton 3 Star Split Inverter AC (2026)",
+      "brand": "Lloyd",
+      "category": "appliances",
+      "product_type": "air_conditioner",
+      "quantity": {"value": 1, "unit": "pcs"},
+      "image_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/air-conditioner-new/l/1/h/-resized-original-imahm3zvzg8uc8wt.jpeg?q=70",
+      "claims": [],
+      "certifications": [
+        {"id": "bee_3_star", "verified": true, "evidence": "BEE register lists Lloyd GLS18I3AGGSC as 3 star, ISEER 4.47, 831.01 kWh/year, valid till 31-12-2027; checked 2026-12-09"}
+      ],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/lloyd-2026-model-1-5-ton-3-star-split-inverter-ac/p/itme2ca1cb9f3a65?pid=ACNHHG4MTHXJBQNS", "price": 34899, "mrp": 56990, "rating": 4.1, "review_count": 23979}
+      ]
+    },
+    {
+      "id": "voltas-1-5-ton-3-star-inverter-ac",
+      "name": "Voltas 1.5 Ton 3 Star Split Inverter AC (2026)",
+      "brand": "Voltas",
+      "category": "appliances",
+      "product_type": "air_conditioner",
+      "quantity": {"value": 1, "unit": "pcs"},
+      "image_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/air-conditioner-new/k/s/y/-resized-original-imahp4zzbydrbtxt.jpeg?q=70",
+      "claims": [],
+      "certifications": [
+        {"id": "bee_3_star", "verified": true, "evidence": "BEE register lists Voltas 183INV CAN(4504114) as 3 star, ISEER 4.3, 900.94 kWh/year, valid till 31-12-2027; checked 2026-12-09"}
+      ],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/voltas-2026-model-1-5-ton-3-star-split-inverter-ac/p/itma0ccfbc8e7b41?pid=ACNHH99ZVPCEGHHC", "price": 33161, "mrp": 60990, "rating": 4.2, "review_count": 91623}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "kind": "snapshot",
+  "captured_at": "2026-12-09",
+  "note": "Real listings captured by hand from Flipkart and brand sites. Prices and ratings change daily; refresh before the demo. Claims are short verbatim excerpts from the title, highlights, description or brand text. Flipkart's tick-box specification fields (e.g. 'Chemical Free: Yes', 'Organic: Yes') are ignored: they are filled in for almost every listing, including mainstream brands, so they say nothing about a specific product.",
+  "products": [
+    {
+      "id": "koparo-top-load-liquid-detergent",
+      "name": "Koparo Top Load Liquid Detergent - Fresh Cotton",
+      "brand": "Koparo",
+      "category": "home_cleaning",
+      "product_type": "laundry_detergent",
+      "quantity": {"value": 2, "unit": "l"},
+      "image_url": "https://koparoclean.com/cdn/shop/files/27_2000x.jpg?v=1793613200",
+      "claims": [
+        "Enzyme based non-toxic formula",
+        "plant-based liquid detergent",
+        "better for the planet",
+        "Biodegradable"
+      ],
+      "certifications": [
+        {"id": "peta_bwb", "verified": true, "evidence": "https://crueltyfree.peta.org/company/koparo-clean/"}
+      ],
+      "listings": [
+        {"store": "brand_site", "url": "https://koparoclean.com/products/liquid-detergent-2-litre-fresh-cotton", "price": 259, "mrp": 585, "rating": 4.8, "review_count": 214}
+      ]
+    },
+    {
+      "id": "beco-matic-front-load-liquid-detergent",
+      "name": "Beco Matic Front Load Liquid Detergent - Natural Formula, Lavender",
+      "brand": "Beco",
+      "category": "home_cleaning",
+      "product_type": "laundry_detergent",
+      "quantity": {"value": 2000, "unit": "ml"},
+      "image_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/liquid-detergent/t/s/v/-enriched-transparent-original-imahnftx2tjtfhmd.png?q=70",
+      "claims": [
+        "Natural Formula for tough stain removal",
+        "Natural Liquid detergent"
+      ],
+      "certifications": [],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/beco-matic-front-load-natural-formula-tough-stain-removal-lavender-liquid-detergent/p/itm00669bdf779a0?pid=LDGGVE3WT5GPBVCF", "price": 300, "mrp": 349, "rating": 4.3, "review_count": 7394}
+      ]
+    },
+    {
+      "id": "rustic-art-bio-liquid-laundry",
+      "name": "Rustic Art Bio Liquid Laundry - Lime",
+      "brand": "Rustic Art",
+      "category": "home_cleaning",
+      "product_type": "laundry_detergent",
+      "quantity": {"value": 1100, "unit": "ml"},
+      "image_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/liquid-detergent/y/i/h/1100-bio-liquid-laundry-1100ml-rustic-art-original-imahess6bpmjjzcg.jpeg?q=70",
+      "claims": [
+        "CRUELTY FREE",
+        "Certified Organic Oils of Cocos nucifera (Coconut)",
+        "Plant-Based Cleaning"
+      ],
+      "certifications": [
+        {"id": "peta_bwb", "verified": true, "evidence": "https://crueltyfree.peta.org/company/rustic-art/"}
+      ],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/rustic-art-bio-liquid-laundry-1100ml-lime-detergent/p/itma1243f661cdbc?pid=LDGFXVEDH6F6HDVZ", "price": 660, "mrp": 690, "rating": 4.2, "review_count": 40}
+      ]
+    },
+    {
+      "id": "ifb-fluff-front-load-liquid-detergent",
+      "name": "IFB Fluff Front Load Liquid Detergent",
+      "brand": "IFB",
+      "category": "home_cleaning",
+      "product_type": "laundry_detergent",
+      "quantity": {"value": 2, "unit": "l"},
+      "image_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/liquid-detergent/3/n/r/2-front-load-fluff-liquid-detergent-ifb-resized-original-imahe8msxrstyuka.jpeg?q=70",
+      "claims": [],
+      "certifications": [],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/ifb-front-load-fluff-liquid-detergent-multi-fragrance/p/itmfhgrarbrcdmtw?pid=LDGGHURBUAWHNX59", "price": 748, "mrp": 750, "rating": 4.2, "review_count": 5403}
+      ]
+    },
+    {
+      "id": "koparo-organic-dishwash-liquid",
+      "name": "Koparo Organic Dishwash Liquid - Lime & Basil",
+      "brand": "Koparo",
+      "category": "home_cleaning",
+      "product_type": "dishwash",
+      "quantity": {"value": 2, "unit": "l"},
+      "image_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/dish-cleaning-gel/n/4/j/lime-basil-organic-dishwash-liquid-natural-non-toxic-soft-on-original-imahpbmgcs46wzrp.jpeg?q=70",
+      "claims": [
+        "Organic Dishwash Liquid",
+        "Natural & Non-Toxic",
+        "Naturally derived biodegradable and ecofriendly surfactants",
+        "PETA certified to be vegan and 100% cruelty-free"
+      ],
+      "certifications": [
+        {"id": "peta_bwb", "verified": true, "evidence": "https://crueltyfree.peta.org/company/koparo-clean/"}
+      ],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/koparo-organic-dishwash-liquid-natural-non-toxic-soft-hands-baby-pet-safe-dish-cleaning-gel/p/itm6924b0c459bc5?pid=DCGGW4QER6GFDABT", "price": 438, "mrp": 470, "rating": 4.3, "review_count": 637}
+      ]
+    },
+    {
+      "id": "beco-dishwash-liquid-orange",
+      "name": "Beco Dishwash Liquid - Orange & Frangipani",
+      "brand": "Beco",
+      "category": "home_cleaning",
+      "product_type": "dishwash",
+      "quantity": {"value": 2000, "unit": "ml"},
+      "image_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/dish-cleaning-gel/6/w/4/orange-frangipani-dishwash-liquid-orangey-freshness-tough-grease-original-imahr43gfxgxkujh.jpeg?q=70",
+      "claims": [
+        "Ecofriendly Dish Cleaning Gel",
+        "Eco-friendly formula"
+      ],
+      "certifications": [],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/beco-dishwash-liquid-orangey-freshness-tough-grease-removal-formula-ecofriendly-dish-cleaning-gel/p/itm5517b627b6f2c?pid=DWDH5GJYVFMBHDYS", "price": 265, "mrp": 299, "rating": 4.2, "review_count": 5281}
+      ]
+    },
+    {
+      "id": "herbal-strategi-dishwash-liquid",
+      "name": "Herbal Strategi Dishwash Liquid",
+      "brand": "Herbal Strategi",
+      "category": "home_cleaning",
+      "product_type": "dishwash",
+      "quantity": {"value": 500, "unit": "ml"},
+      "image_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/dish-cleaning-gel/u/y/z/lemon-dishwash-liquid-100-herbal-tough-on-grease-plant-based-resized-original-imahktf5eyfbp88y.jpeg?q=70",
+      "claims": [
+        "100% Herbal",
+        "Plant-based Dish Cleaning Gel"
+      ],
+      "certifications": [
+        {"id": "peta_bwb", "verified": true, "evidence": "https://crueltyfree.peta.org/company/herbal-strategi-homecare-pvt-ltd/"}
+      ],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/herbal-strategi-dishwash-liquid-100-herbal-tough-grease-plant-based-dish-cleaning-gel/p/itm1a2791df66145?pid=DCGH3ZVEH7BUGWYG", "price": 154, "mrp": 179, "rating": 4.2, "review_count": 196}
+      ]
+    },
+    {
+      "id": "vim-dishwash-liquid-gel",
+      "name": "Vim Dishwash Liquid Gel - Lemon",
+      "brand": "Vim",
+      "category": "home_cleaning",
+      "product_type": "dishwash",
+      "quantity": {"value": 5, "unit": "l"},
+      "image_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/dish-cleaning-gel/t/p/m/lemon-liquid-detergent-gel-bottle-1-vim-resized-original-imahg4c9hzshwhqa.jpeg?q=70",
+      "claims": [],
+      "certifications": [],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/vim-liquid-detergent-gel-dish-cleaning/p/itm2e91807e0e248?pid=DCGG3X2ZFZXXUG9T", "price": 817, "mrp": 999, "rating": 4.2, "review_count": 435}
+      ]
+    }
+  ]
+}

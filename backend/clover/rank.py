@@ -1,0 +1,151 @@
+"""Ranks products by a weighted blend of price, rating and Eco Score, and assigns badges."""
+
+import math
+from typing import TYPE_CHECKING
+
+from .audit import audit
+from .models import Listing, Offer, Product, ProductResult, Quantity, RatingSummary, Scores, Weights
+
+if TYPE_CHECKING:
+    from .catalog import Catalog
+
+# A product with few reviews is pulled toward this rating, as if it had PRIOR_REVIEWS extra reviews.
+PRIOR_RATING = 3.5
+PRIOR_REVIEWS = 25
+
+FLAGGED_VERDICTS = ("misleading", "unverified_claims")
+
+# Price score drops this many points each time the price doubles over the cheapest (32x pricier scores 0).
+# A log scale keeps one very cheap outlier from flattening every other score to near zero.
+PRICE_POINTS_PER_DOUBLING = 20
+
+_UNITS = {"ml": (1, "ml"), "l": (1000, "ml"), "g": (1, "g"), "kg": (1000, "g"), "pcs": (1, "piece")}
+
+
+def unit_price(price: float, quantity: Quantity | None) -> tuple[float, str] | None:
+    """Price per 100 ml / 100 g / piece, with its label."""
+    if quantity is None:
+        return None
+    factor, base = _UNITS[quantity.unit]
+    amount = quantity.value * factor
+    if base == "piece":
+        return price / amount, "per piece"
+    return price / amount * 100, f"per 100 {base}"
+
+
+def rating_summary(listings: list[Listing]) -> RatingSummary:
+    """Combine store ratings, weighting each store by its number of reviews."""
+    rated = [l for l in listings if l.rating is not None]
+    if not rated:
+        return RatingSummary(value=None, count=0)
+    count = sum(l.review_count for l in rated)
+    if count:
+        value = sum(l.rating * l.review_count for l in rated) / count
+    else:
+        value = sum(l.rating for l in rated) / len(rated)
+    return RatingSummary(value=round(value, 2), count=count)
+
+
+def rating_score(summary: RatingSummary) -> float:
+    """0-100. Few reviews -> pulled toward PRIOR_RATING, so 5.0 from 2 reviews doesn't beat 4.5 from 5,000."""
+    mean = summary.value if summary.value is not None else PRIOR_RATING
+    adjusted = (mean * summary.count + PRIOR_RATING * PRIOR_REVIEWS) / (summary.count + PRIOR_REVIEWS)
+    return max(0.0, min(100.0, (adjusted - 1) / 4 * 100))
+
+
+def _offer(listing: Listing, quantity: Quantity | None, store_names: dict[str, str]) -> Offer:
+    per_unit = unit_price(listing.price, quantity)
+    discount = None
+    if listing.mrp and listing.mrp > listing.price:
+        discount = round((listing.mrp - listing.price) / listing.mrp * 100)
+    return Offer(
+        store=listing.store,
+        store_name=store_names.get(listing.store, listing.store),
+        url=listing.url,
+        price=listing.price,
+        mrp=listing.mrp,
+        discount_pct=discount,
+        unit_price=round(per_unit[0], 2) if per_unit else None,
+        unit_label=per_unit[1] if per_unit else None,
+        rating=listing.rating,
+        review_count=listing.review_count,
+        in_stock=listing.in_stock,
+    )
+
+
+def rank(products: list[Product], catalog: "Catalog", weights: Weights) -> list[ProductResult]:
+    if not products:
+        return []
+
+    store_names = {**catalog.rulebook.stores, **catalog.rulebook.live_store_names}
+    rows = []
+    for p in products:
+        # In-stock offers first, then cheapest; the first offer is the best offer.
+        offers = sorted(
+            (_offer(l, p.quantity, store_names) for l in p.listings),
+            key=lambda o: (not o.in_stock, o.price),
+        )
+        rows.append((p, offers, rating_summary(p.listings)))
+
+    # Compare price per unit only when every product uses the same unit; otherwise compare sticker price.
+    labels = {offers[0].unit_label for _, offers, _ in rows}
+    use_unit = len(labels) == 1 and None not in labels
+    basis = [offers[0].unit_price if use_unit else offers[0].price for _, offers, _ in rows]
+    cheapest = min(basis)
+    total_weight = weights.price + weights.rating + weights.eco
+
+    scored = []
+    for (p, offers, rating), b in zip(rows, basis):
+        eco = catalog.eco.get(p.id) or audit(p, catalog.rulebook)  # live products aren't pre-scored
+        price_s = max(0.0, 100 - PRICE_POINTS_PER_DOUBLING * math.log2(b / cheapest))
+        rating_s = rating_score(rating)
+        overall = (weights.price * price_s + weights.rating * rating_s + weights.eco * eco.score) / total_weight
+        result = ProductResult(
+            id=p.id,
+            name=p.name,
+            brand=p.brand,
+            category=p.category,
+            product_type=p.product_type,
+            quantity=p.quantity,
+            image_url=p.image_url,
+            best_offer=offers[0],
+            offers=offers,
+            rating=rating,
+            eco=eco,
+            scores=Scores(price=round(price_s), rating=round(rating_s), eco=eco.score, overall=round(overall)),
+            badges=[],
+        )
+        scored.append((overall, b, result))
+
+    scored.sort(key=lambda t: (-t[0], t[1]))
+    results = [r for _, _, r in scored]
+
+    # Clover only recommends products whose claims hold up and that can be bought now; there may be none.
+    best_pick = next(
+        (r for r in results if r.eco.verdict not in FLAGGED_VERDICTS and r.best_offer.in_stock), None
+    )
+    lowest = min(scored, key=lambda t: t[1])[2]
+    top_eco_score = max(r.eco.score for r in results)
+    top_eco = next(r for r in results if r.eco.score == top_eco_score)
+    eco_varies = top_eco_score > min(r.eco.score for r in results)
+
+    for r in results:
+        if r is best_pick:
+            r.badges.append("best_pick")
+        if len(results) > 1 and r is lowest:
+            r.badges.append("lowest_price")
+        if eco_varies and r is top_eco:
+            r.badges.append("top_eco")
+        if r.eco.verdict in FLAGGED_VERDICTS:
+            r.badges.append("flagged")
+    return results
+
+
+def in_context(catalog: "Catalog", product: Product, weights: Weights) -> tuple[ProductResult, list[ProductResult]]:
+    """Score a product against others of the same type; return it plus the top 3 alternatives."""
+    peers = catalog.peers(product)
+    if product.id not in catalog.products:  # a live product, read from a store page just now
+        peers.append(product)
+    ranked = rank(peers, catalog, weights)
+    result = next(r for r in ranked if r.id == product.id)
+    return result, [r for r in ranked if r.id != product.id][:3]

@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# JS (in case frontend lands here)
+node_modules/
+
+# Agents
+.agents/
+.claude/
+
+# Pitch deck (kept local)
+Terminal-R_Round1.pdf

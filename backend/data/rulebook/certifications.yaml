@@ -1,0 +1,283 @@
+# Trusted certifications ("label registry").
+#
+# categories:    where the label is meaningful; elsewhere it earns no points.
+# points:        how much a verified label adds to the Eco Score (before diminishing returns).
+# substantiates: claim tags (claims.yaml) this label proves.
+# verify_url:    where we check a product/brand actually holds the label.
+#
+# TODO(team): review points and India-specific entries (Ecomark, CIPET, BEE) before the demo.
+
+# --- Makeup & personal care -------------------------------------------------
+cosmos_organic:
+  name: COSMOS Organic
+  issuer: COSMOS-standard AISBL (audited by Ecocert, Soil Association, ICEA and others)
+  categories: [makeup, personal_care, home_cleaning]
+  points: 40
+  substantiates: [organic, natural, eco_generic]
+  covers: Minimum organic content, banned petrochemical ingredients, and rules for manufacturing and packaging.
+  verify_url: https://www.cosmos-standard.org/
+
+cosmos_natural:
+  name: COSMOS Natural
+  issuer: COSMOS-standard AISBL (audited by Ecocert, Soil Association, ICEA and others)
+  categories: [makeup, personal_care, home_cleaning]
+  points: 30
+  substantiates: [natural, eco_generic]
+  covers: Natural-origin ingredients, banned petrochemical ingredients, and rules for manufacturing and packaging.
+  verify_url: https://www.cosmos-standard.org/
+
+usda_organic:
+  name: USDA Organic
+  issuer: US Department of Agriculture, National Organic Program
+  categories: [makeup, personal_care]
+  points: 35
+  substantiates: [organic, natural]
+  covers: Certified organic agricultural ingredients.
+  verify_url: https://organic.ams.usda.gov/integrity/
+
+natrue:
+  name: NATRUE
+  issuer: NATRUE (International Natural and Organic Cosmetics Association)
+  categories: [makeup, personal_care]
+  points: 30
+  substantiates: [natural]
+  covers: Natural and organic cosmetics criteria for ingredients and processing.
+  verify_url: https://natrue.org/
+
+leaping_bunny:
+  name: Leaping Bunny
+  issuer: Cruelty Free International
+  categories: [makeup, personal_care, home_cleaning]
+  points: 20
+  substantiates: [cruelty_free]
+  covers: Independently audited no-animal-testing across the supply chain.
+  verify_url: https://www.crueltyfreeinternational.org/leaping-bunny
+
+peta_bwb:
+  name: PETA Beauty Without Bunnies
+  issuer: PETA (company-signed statement of assurance, not an independent audit)
+  categories: [makeup, personal_care, home_cleaning]
+  points: 10
+  substantiates: [cruelty_free]
+  covers: Company pledge that it does not test on animals.
+  verify_url: https://crueltyfree.peta.org/
+
+vegan_society:
+  name: Vegan Trademark
+  issuer: The Vegan Society
+  categories: [makeup, personal_care, home_cleaning, kitchen, clothing]
+  points: 10
+  substantiates: [vegan]
+  covers: No animal-derived ingredients and no animal testing.
+  verify_url: https://www.vegansociety.com/
+
+ewg_verified:
+  name: EWG Verified
+  issuer: Environmental Working Group
+  categories: [makeup, personal_care, home_cleaning]
+  points: 20
+  substantiates: [non_toxic]
+  covers: Avoids EWG's chemicals of concern and requires full ingredient disclosure.
+  verify_url: https://www.ewg.org/ewgverified/
+
+made_safe:
+  name: MADE SAFE
+  issuer: Made Safe (Nontoxic Certified)
+  categories: [makeup, personal_care, home_cleaning, kitchen, clothing]
+  points: 25
+  substantiates: [non_toxic]
+  covers: Screened against known toxic and harmful substances.
+  verify_url: https://madesafe.org/
+
+# --- Home cleaning ----------------------------------------------------------
+eu_ecolabel:
+  name: EU Ecolabel
+  issuer: European Commission
+  categories: [home_cleaning, personal_care, clothing]
+  points: 40
+  substantiates: [eco_generic, biodegradable, non_toxic]
+  covers: Lifecycle environmental criteria including biodegradability and restricted hazardous substances.
+  verify_url: https://environment.ec.europa.eu/topics/circular-economy/eu-ecolabel_en
+
+nordic_swan:
+  name: Nordic Swan Ecolabel
+  issuer: Nordic Ecolabelling
+  categories: [home_cleaning, personal_care, kitchen]
+  points: 40
+  substantiates: [eco_generic, biodegradable, non_toxic]
+  covers: Lifecycle environmental and chemical criteria.
+  verify_url: https://www.nordic-swan-ecolabel.org/
+
+safer_choice:
+  name: EPA Safer Choice
+  issuer: US Environmental Protection Agency
+  categories: [home_cleaning]
+  points: 35
+  substantiates: [non_toxic, eco_generic]
+  covers: Every ingredient reviewed for human and environmental safety.
+  verify_url: https://www.epa.gov/saferchoice/products
+
+green_seal:
+  name: Green Seal
+  issuer: Green Seal
+  categories: [home_cleaning, personal_care]
+  points: 35
+  substantiates: [eco_generic, non_toxic]
+  covers: Lifecycle-based health and environmental criteria.
+  verify_url: https://greenseal.org/
+
+ecomark:
+  name: Ecomark
+  issuer: Government of India (MoEFCC Ecomark scheme)
+  categories: [home_cleaning, personal_care, kitchen, clothing, appliances]
+  points: 30
+  substantiates: [eco_generic]
+  covers: India's government eco-label for products meeting environmental criteria.
+  verify_url: null  # TODO(team): confirm the official registry URL
+
+# --- Kitchen ----------------------------------------------------------------
+fsc:
+  name: FSC
+  issuer: Forest Stewardship Council
+  categories: [kitchen, home_cleaning, clothing]
+  points: 30
+  substantiates: [eco_generic]
+  covers: Wood, bamboo or paper from responsibly managed forests, with chain of custody.
+  verify_url: https://search.fsc.org/
+
+bpi_compostable:
+  name: BPI Compostable
+  issuer: Biodegradable Products Institute
+  categories: [kitchen, home_cleaning]
+  points: 30
+  substantiates: [compostable, biodegradable]
+  covers: Tested to break down in industrial composting.
+  verify_url: https://bpiworld.org/
+
+ok_compost:
+  name: OK compost (HOME / INDUSTRIAL)
+  issuer: TÜV AUSTRIA
+  categories: [kitchen, home_cleaning]
+  points: 30
+  substantiates: [compostable, biodegradable]
+  covers: Tested to break down in home or industrial composting.
+  verify_url: https://www.tuv-at.be/green-marks/certified-products/
+
+cipet_compostable:
+  name: CIPET compostable certificate (IS/ISO 17088)
+  issuer: CIPET, with CPCB registration for compostable plastics
+  categories: [kitchen, home_cleaning]
+  points: 25
+  substantiates: [compostable, biodegradable]
+  covers: Indian certification that a plastic is compostable to IS/ISO 17088.
+  verify_url: https://cpcb.nic.in/  # TODO(team): link the CPCB list of certified compostable plastic makers
+
+cradle_to_cradle:
+  name: Cradle to Cradle Certified
+  issuer: Cradle to Cradle Products Innovation Institute
+  categories: [makeup, personal_care, home_cleaning, kitchen, clothing, appliances]
+  points: 40
+  substantiates: [eco_generic, recyclable]
+  covers: Material health, circularity, clean energy, water and social fairness.
+  verify_url: https://c2ccertified.org/certified-products
+
+# --- Clothing ---------------------------------------------------------------
+gots:
+  name: GOTS
+  issuer: Global Organic Textile Standard
+  categories: [clothing, kitchen]
+  points: 45
+  substantiates: [organic, eco_generic, non_toxic]
+  covers: Organic fibre content plus environmental and social criteria across processing.
+  verify_url: https://global-standard.org/find-suppliers-shops-and-inputs/certified-suppliers
+
+oeko_tex_100:
+  name: OEKO-TEX STANDARD 100
+  issuer: OEKO-TEX Association
+  categories: [clothing, kitchen]
+  points: 15
+  substantiates: [non_toxic]
+  covers: Finished textile tested for harmful substances (safety, not an eco label).
+  verify_url: https://www.oeko-tex.com/en/label-check
+
+ocs:
+  name: Organic Content Standard
+  issuer: Textile Exchange
+  categories: [clothing]
+  points: 20
+  substantiates: [organic]
+  covers: Tracks the amount of organic fibre in a product (no processing criteria).
+  verify_url: https://textileexchange.org/
+
+grs:
+  name: Global Recycled Standard
+  issuer: Textile Exchange
+  categories: [clothing, kitchen]
+  points: 30
+  substantiates: [recycled, eco_generic]
+  covers: Verified recycled content plus chemical and social criteria.
+  verify_url: https://textileexchange.org/
+
+fairtrade:
+  name: Fairtrade
+  issuer: Fairtrade International
+  categories: [clothing]
+  points: 10
+  substantiates: []
+  covers: Fair prices and working conditions for farmers (social, not environmental).
+  verify_url: https://www.fairtrade.net/
+
+# --- Appliances -------------------------------------------------------------
+bee_5_star:
+  name: BEE 5 Star
+  issuer: Bureau of Energy Efficiency, Ministry of Power
+  categories: [appliances]
+  points: 40
+  substantiates: [energy_efficient]
+  covers: India's official energy-efficiency label, top band.
+  verify_url: https://www.beestarlabel.com/
+
+bee_4_star:
+  name: BEE 4 Star
+  issuer: Bureau of Energy Efficiency, Ministry of Power
+  categories: [appliances]
+  points: 28
+  substantiates: [energy_efficient]
+  covers: India's official energy-efficiency label.
+  verify_url: https://www.beestarlabel.com/
+
+bee_3_star:
+  name: BEE 3 Star
+  issuer: Bureau of Energy Efficiency, Ministry of Power
+  categories: [appliances]
+  points: 15
+  substantiates: []
+  covers: India's official energy-efficiency label, middle band.
+  verify_url: https://www.beestarlabel.com/
+
+bee_2_star:
+  name: BEE 2 Star
+  issuer: Bureau of Energy Efficiency, Ministry of Power
+  categories: [appliances]
+  points: 5
+  substantiates: []
+  covers: India's official energy-efficiency label, low band.
+  verify_url: https://www.beestarlabel.com/
+
+bee_1_star:
+  name: BEE 1 Star
+  issuer: Bureau of Energy Efficiency, Ministry of Power
+  categories: [appliances]
+  points: 0
+  substantiates: []
+  covers: India's official energy-efficiency label, lowest band.
+  verify_url: https://www.beestarlabel.com/
+
+energy_star:
+  name: ENERGY STAR
+  issuer: US Environmental Protection Agency
+  categories: [appliances]
+  points: 25
+  substantiates: [energy_efficient]
+  covers: US energy-efficiency certification.
+  verify_url: https://www.energystar.gov/productfinder/

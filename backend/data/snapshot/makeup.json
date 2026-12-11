@@ -1,0 +1,218 @@
+{
+  "kind": "snapshot",
+  "captured_at": "2026-12-09",
+  "note": "Real listings captured by hand from Nykaa and Flipkart. Prices and ratings change daily; refresh before the demo. Certifications are checked in each issuer's public registry; 'evidence' says what we found.",
+  "products": [
+    {
+      "id": "maybelline-colossal-kajal",
+      "name": "Maybelline New York The Colossal Kajal",
+      "brand": "Maybelline New York",
+      "category": "makeup",
+      "product_type": "kajal",
+      "quantity": {"value": 0.35, "unit": "g"},
+      "image_url": "https://images-static.nykaa.com/media/catalog/product/tr:h-800,w-800,cm-pad_resize/a/3/a398c606946537005757-newadd_1.jpg",
+      "claims": [],
+      "certifications": [],
+      "listings": [
+        {"store": "nykaa", "url": "https://www.nykaa.com/maybelline-the-colossal-kajal-12-hour-smudge-free/p/12153", "price": 176, "mrp": 220, "rating": 4.4, "review_count": 141228},
+        {"store": "flipkart", "url": "https://www.flipkart.com/maybelline-new-york-colossal-kajal/p/itmf6h3tyrwpztfh", "price": 159, "mrp": 199, "rating": 4.3, "review_count": 148617}
+      ]
+    },
+    {
+      "id": "lakme-eyeconic-kajal",
+      "name": "Lakmé 9 to 5 Eyeconic Kajal",
+      "brand": "Lakmé",
+      "category": "makeup",
+      "product_type": "kajal",
+      "quantity": {"value": 0.35, "unit": "g"},
+      "image_url": "https://images-static.nykaa.com/media/catalog/product/tr:h-800,w-800,cm-pad_resize/7/c/7c6cc55LAKME00000889_1.jpg",
+      "claims": [],
+      "certifications": [
+        {"id": "peta_bwb", "verified": true, "evidence": "https://crueltyfree.peta.org/company/lakme-unilever/"}
+      ],
+      "listings": [
+        {"store": "nykaa", "url": "https://www.nykaa.com/lakme-eyeconic-kajal-0-35gm/p/18430", "price": 228, "mrp": 350, "rating": 4.4, "review_count": 593453}
+      ]
+    },
+    {
+      "id": "sugar-kohl-of-honour-kajal",
+      "name": "SUGAR Kohl Of Honour Intense Kajal",
+      "brand": "SUGAR Cosmetics",
+      "category": "makeup",
+      "product_type": "kajal",
+      "quantity": {"value": 0.3, "unit": "g"},
+      "image_url": "https://images-static.nykaa.com/media/catalog/product/tr:h-800,w-800,cm-pad_resize/4/8/48ae610SUGAR00000051_n1.jpg",
+      "claims": [],
+      "certifications": [
+        {"id": "peta_bwb", "verified": true, "evidence": "https://crueltyfree.peta.org/company/sugar-cosmetics-vellvette-lifestyle/"}
+      ],
+      "listings": [
+        {"store": "nykaa", "url": "https://www.nykaa.com/sugar-kohl-of-honour-intense-kajal/p/1330905", "price": 149, "mrp": 249, "rating": 4.3, "review_count": 30219}
+      ]
+    },
+    {
+      "id": "mamaearth-long-stay-kajal",
+      "name": "Mamaearth Charcoal Black Long Stay Kajal",
+      "brand": "Mamaearth",
+      "category": "makeup",
+      "product_type": "kajal",
+      "quantity": {"value": 0.35, "unit": "g"},
+      "image_url": "https://images-static.nykaa.com/media/catalog/product/tr:h-800,w-800,cm-pad_resize/7/9/79114c7MAMAE00000113_1.jpg",
+      "claims": [
+        "Toxin Free",
+        "Claimed on the basis of the product's listing on the MADE SAFE certified products catalogue"
+      ],
+      "certifications": [
+        {"id": "peta_bwb", "verified": true, "evidence": "https://crueltyfree.peta.org/company/mamaearth/"},
+        {"id": "made_safe", "verified": false, "evidence": "Not found in the MADE SAFE certified products catalogue (index.madeworks.com) on 2026-12-09"}
+      ],
+      "listings": [
+        {"store": "nykaa", "url": "https://www.nykaa.com/mamaearth-charcoal-black-long-stay-kajal-black-waterproof-for-11-hour-smudge-free-stay/p/3434651", "price": 284, "mrp": 299, "rating": 4.3, "review_count": 9543},
+        {"store": "flipkart", "url": "https://www.flipkart.com/mamaearth-long-stay-kajal/p/itmfcc934474b63a", "price": 299, "mrp": 299, "rating": 4.3, "review_count": 42884}
+      ]
+    },
+    {
+      "id": "plum-naturstudio-kohl-kajal",
+      "name": "Plum NaturStudio All-Day-Wear Kohl Kajal",
+      "brand": "Plum",
+      "category": "makeup",
+      "product_type": "kajal",
+      "quantity": {"value": 1.2, "unit": "g"},
+      "image_url": "https://images-static.nykaa.com/media/catalog/product/tr:h-800,w-800,cm-pad_resize/1/0/10d97bd737534800188_1270324.jpg",
+      "claims": [
+        "Plum is PETA-certified",
+        "vegan, cruelty-free products",
+        "free of toxic chemicals",
+        "eco-friendly packaging"
+      ],
+      "certifications": [
+        {"id": "peta_bwb", "verified": true, "evidence": "https://crueltyfree.peta.org/company/plum-goodness/"}
+      ],
+      "listings": [
+        {"store": "nykaa", "url": "https://www.nykaa.com/plum-natur-studio-all-day-wear-kohl-kajal/p/14177485", "price": 449, "mrp": 499, "rating": 4.4, "review_count": 28860},
+        {"store": "flipkart", "url": "https://www.flipkart.com/plum-naturstudio-all-day-wear-kohl-kajal/p/itmd60c8904f924c", "price": 449, "mrp": 499, "rating": 4.3, "review_count": 28454}
+      ]
+    },
+    {
+      "id": "plum-eye-swear-by-kohl-kajal",
+      "name": "Plum Eye-Swear-By Kohl Kajal",
+      "brand": "Plum",
+      "category": "makeup",
+      "product_type": "kajal",
+      "quantity": {"value": 0.35, "unit": "g"},
+      "image_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/kajal/t/3/t/-original-imahftnyemchzasb.jpeg?q=70",
+      "claims": [
+        "Plum is PETA-certified",
+        "vegan, cruelty-free products",
+        "free of toxic chemicals",
+        "eco-friendly packaging"
+      ],
+      "certifications": [
+        {"id": "peta_bwb", "verified": true, "evidence": "https://crueltyfree.peta.org/company/plum-goodness/"}
+      ],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/plum-eye-swear-by-kohl-kajal/p/itm73b2cd489ca86", "price": 251, "mrp": 275, "rating": 4.4, "review_count": 14727}
+      ]
+    },
+    {
+      "id": "himalaya-kajal",
+      "name": "Himalaya Kajal",
+      "brand": "Himalaya",
+      "category": "makeup",
+      "product_type": "kajal",
+      "quantity": {"value": 2.7, "unit": "g"},
+      "image_url": "https://images-static.nykaa.com/media/catalog/product/tr:h-800,w-800,cm-pad_resize/h/i/himalaya_herbals_kajal_new_im_2.jpg",
+      "claims": [
+        "Herbal kajal",
+        "Made using natural ingredients"
+      ],
+      "certifications": [],
+      "listings": [
+        {"store": "nykaa", "url": "https://www.nykaa.com/himalaya-kajal/p/152409", "price": 120, "mrp": 140, "rating": 4.3, "review_count": 11713}
+      ]
+    },
+    {
+      "id": "lotus-ecostay-kajal",
+      "name": "Lotus Make-Up Ecostay Kajal",
+      "brand": "Lotus Make-Up",
+      "category": "makeup",
+      "product_type": "kajal",
+      "quantity": {"value": 1.2, "unit": "g"},
+      "image_url": "https://images-static.nykaa.com/media/catalog/product/tr:h-800,w-800,cm-pad_resize/e/c/ecb438c8909250005181_1.jpg",
+      "claims": [],
+      "certifications": [],
+      "listings": [
+        {"store": "nykaa", "url": "https://www.nykaa.com/lotus-make-up-ecostay-kajal/p/66535", "price": 412, "mrp": 549, "rating": 4.4, "review_count": 2637}
+      ]
+    },
+    {
+      "id": "mylo-baby-pure-kajal",
+      "name": "Mylo Baby Pure Kajal",
+      "brand": "Mylo",
+      "category": "makeup",
+      "product_type": "baby_kajal",
+      "quantity": {"value": 5, "unit": "g"},
+      "image_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/kajal/o/e/m/5-baby-pure-kajal-100-natural-with-pure-desi-ghee-smudge-proof-original-imahjjfs5bxdfjzk.jpeg?q=70",
+      "claims": [
+        "100% Natural with Pure Desi Ghee"
+      ],
+      "certifications": [
+        {"id": "peta_bwb", "verified": true, "evidence": "https://crueltyfree.peta.org/company/mylo/"}
+      ],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/mylo-baby-pure-kajal-100-natural-desi-ghee-smudge-proof/p/itm54b4a2e919b06?pid=KJLH3SD8GCCSZ3FK", "price": 199, "mrp": 249, "rating": 4.2, "review_count": 1722}
+      ]
+    },
+    {
+      "id": "prettyme-natural-baby-kajal",
+      "name": "prettyme Natural Baby Kajal",
+      "brand": "prettyme",
+      "category": "makeup",
+      "product_type": "baby_kajal",
+      "quantity": {"value": 16, "unit": "g"},
+      "image_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/kajal/k/b/n/16-natural-baby-kajal-100-herbal-chemical-free-tulsi-camphor-original-imahhyg4mgsgxxug.jpeg?q=70",
+      "claims": [
+        "Natural Baby Kajal",
+        "100% Herbal",
+        "Chemical-Free"
+      ],
+      "certifications": [],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/prettyme-natural-baby-kajal-100-herbal-chemical-free-tulsi-camphor-pure-cow-ghee/p/itm7357b585e43dc", "price": 284, "mrp": 556, "rating": 4.3, "review_count": 702}
+      ]
+    },
+    {
+      "id": "luvlap-natural-baby-kajal",
+      "name": "LuvLap 100% Natural Baby Kajal",
+      "brand": "LuvLap",
+      "category": "makeup",
+      "product_type": "baby_kajal",
+      "quantity": {"value": 5, "unit": "g"},
+      "image_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/kajal/a/2/q/5-100-natural-baby-kajal-with-pure-cow-ghee-castor-oil-coconut-original-imahhu4f9yxap4ad.jpeg?q=70",
+      "claims": [
+        "100% Natural Baby Kajal with Pure Cow Ghee, Castor Oil, Coconut Oil, Almond Oil"
+      ],
+      "certifications": [],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/luvlap-100-natural-baby-kajal-pure-cow-ghee-castor-oil-coconut-almond-oil/p/itm56700c7140a3e", "price": 239, "mrp": 249, "rating": 4.4, "review_count": 501}
+      ]
+    },
+    {
+      "id": "babyhug-natural-kajal",
+      "name": "babyhug 100% Natural Kajal",
+      "brand": "babyhug",
+      "category": "makeup",
+      "product_type": "baby_kajal",
+      "quantity": {"value": 8, "unit": "g"},
+      "image_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/kajal/v/q/b/8-100-natural-kajal-tear-free-formula-baby-safe-cow-ghee-camphor-original-imahqhubc3fptecs.jpeg?q=70",
+      "claims": [
+        "100% Natural Kajal",
+        "Baby Safe"
+      ],
+      "certifications": [],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/babyhug-100-natural-kajal-tear-free-formula-baby-safe-cow-ghee-camphor-tulsi/p/itmeefc0a31f88ed?pid=KJLHQHUB3CKHDGQR", "price": 223, "mrp": 245, "rating": 4.4, "review_count": 122}
+      ]
+    }
+  ]
+}

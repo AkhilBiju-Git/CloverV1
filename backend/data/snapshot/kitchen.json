@@ -1,0 +1,111 @@
+{
+  "kind": "snapshot",
+  "captured_at": "2026-12-09",
+  "note": "Real listings captured by hand from Flipkart. Prices and ratings change daily; refresh before the demo. Claims are short verbatim excerpts from the title, highlights or description; Flipkart's specification fields are ignored (see home_cleaning.json). Compostable certificates: CPCB's public dashboard (plastic.cpcb.gov.in/compostable/dashboard) shows only counts, and its list of certified makers could not be opened, so certificate claims are recorded as not confirmed.",
+  "products": [
+    {
+      "id": "kalp-craze-compostable-garbage-bags",
+      "name": "KALP CRAZE Compostable Black Garbage Bags (12 L)",
+      "brand": "KALP CRAZE",
+      "category": "kitchen",
+      "product_type": "garbage_bags",
+      "quantity": {"value": 300, "unit": "pcs"},
+      "image_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/garbage-bag/p/k/a/12-medium-compostable-black-garbage-bag-19x21-10x30-300-pieces-resized-original-imahzvagrv5kwcuf.jpeg?q=70",
+      "claims": ["Compostable Black Garbage Bag"],
+      "certifications": [],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/kalp-craze-compostable-black-garbage-bag-19x21-10x30-300-pieces-medium-12-l-pack-300/p/itm97d3415e35859?pid=GRBHYWHDYTN9ETDP", "price": 269, "mrp": 999, "rating": 4.1, "review_count": 4038}
+      ]
+    },
+    {
+      "id": "imeco-eco-friendly-garbage-bags",
+      "name": "IMECO Eco-Friendly Garbage Bags (17 x 19 in)",
+      "brand": "IMECO",
+      "category": "kitchen",
+      "product_type": "garbage_bags",
+      "quantity": {"value": 180, "unit": "pcs"},
+      "image_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/garbage-bag/w/a/n/-resized-original-imahzfgf4awsqnav.jpeg?q=70",
+      "claims": ["Eco-Friendly Garbage Bags"],
+      "certifications": [
+        {"id": "cipet_compostable", "verified": false, "evidence": "Listing gives 'ISO Certificate Number 17088', which is the IS/ISO 17088 standard, not a CPCB certificate number. CPCB's public dashboard shows only counts (405 certificates as of 2026-12-09), so we couldn't confirm."}
+      ],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/imeco-eco-friendly-garbage-bags-17-x-19-30bags-6-rolls-dry-wet-waste-small-2-l-bag-pack-180/p/itm9aaa41a09450a?pid=GRBHGYAC6RTZBTZC", "price": 223, "mrp": 594, "rating": 4.2, "review_count": 662}
+      ]
+    },
+    {
+      "id": "ella-biodegradable-garbage-bags",
+      "name": "ELLA Biodegradable Garbage Bags (XL, 90 L)",
+      "brand": "ELLA",
+      "category": "kitchen",
+      "product_type": "garbage_bags",
+      "quantity": {"value": 30, "unit": "pcs"},
+      "image_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/garbage-bag/t/y/z/90-xl-biodegradable-garbage-bags-for-kitchen-office-pack-of-3-original-imaht5ntx4zg8feq.jpeg?q=70",
+      "claims": ["Biodegradable Garbage bags"],
+      "certifications": [],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/ella-biodegradable-garbage-bags-kitchen-office-pack-3-black-30-x-37-inches-xl-90-l-bag-pack-30/p/itm6ffed42cea143?pid=GRBHHCCWED8D6CSF", "price": 189, "mrp": 450, "rating": 4.2, "review_count": 206}
+      ]
+    },
+    {
+      "id": "ealma-garbage-bags-small",
+      "name": "EAlma Garbage Bags (Small, 6 L)",
+      "brand": "EAlma",
+      "category": "kitchen",
+      "product_type": "garbage_bags",
+      "quantity": {"value": 30, "unit": "pcs"},
+      "image_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/garbage-bag/a/p/m/6-small-garbage-bag-dustbin-bag-17-19-pack-1-30-ealma-resized-original-imahgmkhestgavf2.jpeg?q=70",
+      "claims": [],
+      "certifications": [],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/ealma-garbage-bag-dustbin-bag-17-19-pack-1-small-6-l-30/p/itm0f15e2c215e2d?pid=GRBGXXGKQRGWWG6K", "price": 60, "rating": 4.1, "review_count": 1008}
+      ]
+    },
+    {
+      "id": "allo-bamboo-chopping-board",
+      "name": "ALLO Bamboo Chopping Board with Holder",
+      "brand": "ALLO",
+      "category": "kitchen",
+      "product_type": "cutting_board",
+      "quantity": {"value": 1, "unit": "pcs"},
+      "image_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/cutting-board/x/a/g/yes-wcb132a-allo-original-imaha6c8gedkjqsz.jpeg?q=70",
+      "claims": [
+        "A more eco-friendly option",
+        "foodsafe, odour free, BPA free, and non toxic",
+        "BIODEGRADABLE & ECO FRIENDLY WOOD CHOPPING BOARD"
+      ],
+      "certifications": [],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/allo-wooden-bamboo-chopping-cutting-slicing-board-holder-kitchen-fruits-meat/p/itm52d704286231a?pid=CTBH8CFGXBRH2UTZ", "price": 417, "mrp": 810, "rating": 4.5, "review_count": 840}
+      ]
+    },
+    {
+      "id": "zeinwap-bamboo-cutting-board",
+      "name": "Zeinwap Bamboo Cutting Board",
+      "brand": "Zeinwap",
+      "category": "kitchen",
+      "product_type": "cutting_board",
+      "quantity": {"value": 1, "unit": "pcs"},
+      "image_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/cutting-board/h/a/b/yes-zw-bcb-1-zeinwap-original-imahjehzzzqq6nx3.jpeg?q=70",
+      "claims": [],
+      "certifications": [],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/zeinwap-wood-chopping-cutting-board-kitchen-vegetables-fruits-cheese-bamboo/p/itm50e6f0cf05d87?pid=CTBGMNJNAFKEYXZN", "price": 270, "mrp": 899, "rating": 4.1, "review_count": 6020}
+      ]
+    },
+    {
+      "id": "gjshop-bamboo-cutting-board",
+      "name": "GJSHOP Bamboo Cutting Board",
+      "brand": "GJSHOP",
+      "category": "kitchen",
+      "product_type": "cutting_board",
+      "quantity": {"value": 1, "unit": "pcs"},
+      "image_url": "https://rukmini1.flixcart.com/image/1500/1500/xif0q/cutting-board/q/s/1/yes-hv7-gjshop-enriched-0-original-imah4zexbw3g9bdr.jpeg?q=70",
+      "claims": [],
+      "certifications": [],
+      "listings": [
+        {"store": "flipkart", "url": "https://www.flipkart.com/gjshop-wood-cutting-board-vegetables-fruits-meat-chicken-chopping-bamboo/p/itma8d510fef622b?pid=CTBFT36KHSAZGAEC", "price": 226, "mrp": 899, "rating": 4.2, "review_count": 287}
+      ]
+    }
+  ]
+}
