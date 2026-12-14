@@ -90,3 +90,10 @@ def test_rating_summary_weights_stores_by_reviews():
         Listing(store="nykaa", url="u2", price=1, rating=4.0, review_count=30),
     ]
     assert rating_summary(listings) == RatingSummary(value=4.25, count=40)
+
+
+def test_no_top_eco_for_a_product_that_just_makes_no_claims(catalog_of):
+    plain = make_product("plain")  # no claims: baseline score
+    vague = make_product("vague", claims=["Eco-friendly"])  # unproven claim: below baseline
+    results = rank([plain, vague], catalog_of(plain, vague), Weights())
+    assert all("top_eco" not in r.badges for r in results)

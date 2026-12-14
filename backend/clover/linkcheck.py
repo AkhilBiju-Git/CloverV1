@@ -75,12 +75,22 @@ class LinkChecker:
                 found=False, source=None, message=message, product=None, alternatives=[], weights=weights,
                 dataset=self.catalog.dataset,
             )
-        result, alternatives = in_context(self.catalog, product, weights)
         live = product.id not in self.catalog.products
+        result, alternatives = in_context(self.catalog, product, weights, self._live_peers(product) if live else [])
         return LinkCheckResponse(
             found=True, source="live" if live else "snapshot", message=LIVE_NOTE if live else None,
             product=result, alternatives=alternatives, weights=weights, dataset=self.catalog.dataset,
         )
+
+    def _live_peers(self, product: Product) -> list[Product]:
+        """Same-type products from a live search, so a pasted link gets alternatives even when the snapshot has none.
+        Searched exactly as the site searches the type's name, so a warmed or earlier search is reused."""
+        if self.live is None or len(self.catalog.peers(product)) >= 3:
+            return []
+        phrase = product.product_type.replace("_", " ")
+        kind = (product.category, product.product_type)
+        found = self.live.search(phrase, parse_query(phrase, self.catalog.rulebook))
+        return [p for p in found if (p.category, p.product_type) == kind]
 
     def _live(self, url: str) -> tuple[Product | None, str | None]:
         key = "link:" + url

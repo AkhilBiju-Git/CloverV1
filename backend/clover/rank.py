@@ -129,22 +129,27 @@ def rank(products: list[Product], catalog: "Catalog", weights: Weights) -> list[
     top_eco_score = max(r.eco.score for r in results)
     top_eco = next(r for r in results if r.eco.score == top_eco_score)
     eco_varies = top_eco_score > min(r.eco.score for r in results)
+    # Only a product with certification evidence (above the no-claims baseline) is "Top Eco"; a product that
+    # merely says nothing must not win it because its rivals' unproven claims cost them points.
+    has_evidence = top_eco_score > catalog.rulebook.baseline
 
     for r in results:
         if r is best_pick:
             r.badges.append("best_pick")
         if len(results) > 1 and r is lowest:
             r.badges.append("lowest_price")
-        if eco_varies and r is top_eco:
+        if eco_varies and has_evidence and r is top_eco:
             r.badges.append("top_eco")
         if r.eco.verdict in FLAGGED_VERDICTS:
             r.badges.append("flagged")
     return results
 
 
-def in_context(catalog: "Catalog", product: Product, weights: Weights) -> tuple[ProductResult, list[ProductResult]]:
-    """Score a product against others of the same type; return it plus the top 3 alternatives."""
-    peers = catalog.peers(product)
+def in_context(
+    catalog: "Catalog", product: Product, weights: Weights, extra: list[Product] = ()
+) -> tuple[ProductResult, list[ProductResult]]:
+    """Score a product against others of the same type (plus `extra`, e.g. live finds); return it and the top 3."""
+    peers = catalog.peers(product) + [p for p in extra if p.id != product.id]
     if product.id not in catalog.products:  # a live product, read from a store page just now
         peers.append(product)
     ranked = rank(peers, catalog, weights)

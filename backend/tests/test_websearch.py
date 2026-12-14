@@ -190,3 +190,20 @@ def test_off_topic_search_says_what_clover_covers(catalog_of):
     res = run_search(catalog, "iphone", None, Weights(), 10, live=LiveSearcher.offline(catalog))
     assert not res.results
     assert "Clover compares" in res.message and "appliances" in res.message
+
+
+def test_live_link_check_suggests_live_alternatives_of_the_same_type(catalog_of):
+    catalog = catalog_of(*eyeliners())  # the snapshot has no toothbrushes
+    pasted = "https://www.amazon.in/dp/B000000001"
+    others = {
+        "https://www.flipkart.com/greenbrush/p/itm2001": ("GreenBrush Bamboo Toothbrush", "GreenBrush", 99),
+        "https://www.nykaa.com/leafy-toothbrush/p/2002": ("Leafy Toothbrush Soft", "Leafy", 120),
+        "https://www.nykaa.com/leafy-shampoo/p/2003": ("Leafy Herbal Shampoo", "Leafy", 220),  # another type
+    }
+    pages = {pasted: Page(url=pasted, html=jsonld_page("PlainCo Toothbrush Medium", "PlainCo", 150))}
+    pages |= {u: Page(url=u, html=jsonld_page(*v)) for u, v in others.items()}
+    fetch = lambda url, **kw: pages[url]  # noqa: E731
+    live = LiveSearcher(catalog, fetch=fetch, discover=lambda *a, **kw: list(others))
+    result = LinkChecker(catalog, fetch=fetch, live=live).check(pasted, Weights())
+    assert result.source == "live"
+    assert {a.name for a in result.alternatives} == {"GreenBrush Bamboo Toothbrush", "Leafy Toothbrush Soft"}
