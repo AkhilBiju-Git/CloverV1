@@ -11,7 +11,7 @@ The backend serves JSON over HTTP. The frontend (web app) and the WhatsApp bot b
 ## Conventions
 
 - Prices are in **₹** (Indian rupees), as numbers (`549.0`). The frontend handles formatting.
-- Dates use ISO format (`"2026-12-09"`).
+- Dates use ISO format (`"YYYY-MM-DD"`).
 - Scores are whole numbers from **0 to 100**.
 - **Stability promise:** we may add new fields. We will not rename or remove fields without telling you first.
 
@@ -41,7 +41,7 @@ Response:
   "message": null,                   // set when results is empty or include live items: show it to the shopper
   "did_you_mean": null,              // a corrected query we searched instead, e.g. "toothbrush" for "tootbrush"
   "can_load_more": true,             // whether `more=true` could find more products
-  "dataset": {"kind": "snapshot", "captured_at": "2026-12-09", "product_count": 46}
+  "dataset": {"kind": "snapshot", "captured_at": "YYYY-MM-DD", "product_count": 46}
 }
 ```
 When `results` is empty, `message` says why, for example *"Tell us what you're shopping for…"* or *"No matches in our product snapshot yet…"*.
@@ -62,7 +62,7 @@ Returns 404 if the id is unknown.
 {"found": true, "source": "snapshot", "message": null, "product": ProductResult, "alternatives": [ProductResult], "weights": {...}, "dataset": {...}}
 // link we can't check: found=false, source=null, product=null, alternatives=[], message explains
 ```
-When a link isn't in our snapshot, the backend reads the store page live: Flipkart and Nykaa for now, including Flipkart app share links (`dl.flipkart.com/s/…`). Then `source` is `"live"`, and `message` says the page was read just now and its Eco Score is provisional. Please show that message with the result. A live check takes a few seconds; the backend also looks for the same product on other stores and adds those offers.
+When a link isn't in our snapshot, the backend reads the store page live: Amazon.in, Flipkart, Nykaa and the eco brand stores, including Flipkart app share links (`dl.flipkart.com/s/…`). Then `source` is `"live"`, and `message` says the page was read just now and its Eco Score is provisional. Please show that message with the result. A live check takes a few seconds; the backend also looks for the same product on other stores and adds those offers.
 
 ### `GET /api/categories`
 `[{"id": "makeup", "label": "Makeup", "product_types": ["eyeliner", "kajal", …]}, …]`

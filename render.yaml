@@ -1,0 +1,34 @@
+# Render Blueprint: one web service serves the web app, the API and the WhatsApp (Twilio) webhook.
+# Render dashboard > New > Blueprint > this repo > pick the branch. Fill in the secrets it asks for.
+services:
+  - type: web
+    name: clover
+    runtime: python
+    rootDir: backend
+    plan: starter  # always on: the free plan sleeps when idle and loses the search cache
+    buildCommand: pip install uv && uv sync --frozen --no-dev
+    startCommand: .venv/bin/uvicorn clover.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
+    healthCheckPath: /api/health
+    disk:
+      name: clover-cache
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13"
+      - key: CLOVER_CACHE_PATH
+        value: /var/data/clover.sqlite3
+      - key: CLOVER_CACHE_HOURS
+        value: "48"
+      # Secrets: Render asks for these when the Blueprint is created (never commit them).
+      - key: TINYFISH_API_KEY
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_WHATSAPP_FROM
+        sync: false
+      # The service's own address, e.g. https://clover.onrender.com (bot replies link here).
+      - key: CLOVER_WEB_URL
+        sync: false

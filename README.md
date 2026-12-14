@@ -10,7 +10,7 @@ Team Terminal-R: Ripunjay Kashyap (AI & backend), Akhil Biju (frontend & product
 |---|---|
 | `backend/` | FastAPI server, Eco Score rulebook, product data, tests |
 | `frontend/` | Web app (Akhil). For now: `index.html`, a bare API test page |
-| `docs/` | [`PLAN.md`](docs/PLAN.md) (implementation plan), [`API.md`](docs/API.md) (frontend contract) |
+| `docs/` | [`API.md`](docs/API.md) (frontend contract) |
 
 ## Run the backend
 

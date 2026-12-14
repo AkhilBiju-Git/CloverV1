@@ -26,3 +26,12 @@ node_modules/
 
 # Pitch deck (kept local)
 Terminal-R_Round1.pdf
+
+# Handoff notes (kept local)
+*handoff*
+*Handoff*
+*HANDOFF*
+
+# Internal planning docs (kept local; docs/API.md stays in the repo)
+docs/PLAN.md
+docs/ISSUES_AND_FIXES.md
