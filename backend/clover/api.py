@@ -15,6 +15,8 @@ from pydantic import ValidationError
 from .cache import TTLCache
 from .catalog import Catalog
 from .linkcheck import LinkChecker
+from .live import tinyfish
+from .live.storepage import fetch_page
 from .live.websearch import LiveSearcher
 from .models import (
     CategoryOut,
@@ -75,9 +77,11 @@ def create_app(
 ) -> FastAPI:
     catalog = catalog or Catalog.load(load_rulebook())
     cache = cache or TTLCache()
+    key = tinyfish.api_key()
+    fetch = tinyfish.with_tinyfish_fallback(key) if key else fetch_page  # blocked marketplace pages retry via TinyFish
     if live is None:
-        live = LiveSearcher.offline(catalog) if links is not None else LiveSearcher(catalog, cache=cache)
-    links = links or LinkChecker(catalog, live=live, cache=cache)
+        live = LiveSearcher.offline(catalog) if links is not None else LiveSearcher(catalog, fetch=fetch, cache=cache)
+    links = links or LinkChecker(catalog, fetch, live=live, cache=cache)
     search_limit, link_limit = RateLimiter(SEARCH_PER_MINUTE), RateLimiter(CHECK_LINK_PER_MINUTE)
     rb = catalog.rulebook
 

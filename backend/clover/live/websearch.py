@@ -1,6 +1,7 @@
 """Live internet search fallback: discovers products across Indian stores and audits them with the rulebook."""
 
 import json
+import os
 import re
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -15,6 +16,7 @@ from ..linkcheck import build_live_product, live_store
 from ..models import Listing, Product
 from ..rulebook import LiveStore, load_live_stores, normalize
 from ..search import ParsedQuery
+from . import tinyfish
 from .storepage import USER_AGENT, FetchError, Page, fetch_page
 
 SHOPIFY_ECO_STORES: tuple[LiveStore, ...] = load_live_stores().shopify_stores
@@ -22,7 +24,7 @@ DISCOVERY_TIMEOUT = 6.0
 PAGE_TIMEOUT = 7.0
 MAX_CANDIDATES = 28
 MORE_CANDIDATES = 44
-CACHE_SECONDS = 6 * 60 * 60
+CACHE_SECONDS = int(float(os.environ.get("CLOVER_CACHE_HOURS") or 6) * 60 * 60)
 EMPTY_CACHE_SECONDS = 10 * 60  # a blocked or empty search is retried sooner, but not on every request
 
 _AMAZON_LINK = re.compile(r'/dp/([A-Z0-9]{10})')
@@ -142,16 +144,21 @@ def discover_product_urls(
         timeout=DISCOVERY_TIMEOUT,
         follow_redirects=True,
     ) as client:
-        tasks: list[Callable[[], list[str]]] = [
-            lambda q=query, lim=per_store: _nykaa_urls(q, client, limit=lim),
-            lambda q=query, lim=per_store: _flipkart_urls(q, client, limit=lim),
-            lambda q=query, lim=per_store: _amazon_urls(q, client, limit=lim),
-        ]
-        if not has_eco_hint:
-            eco_q = f"eco organic {query}"
-            tasks.append(lambda q=eco_q: _nykaa_urls(q, client, limit=4))
-            tasks.append(lambda q=eco_q: _flipkart_urls(q, client, limit=4))
-            tasks.append(lambda q=eco_q: _amazon_urls(q, client, limit=4))
+        queries = [query] if has_eco_hint else [query, f"eco organic {query}"]
+        tasks: list[Callable[[], list[str]]] = []
+        key = tinyfish.api_key()
+        pages = 2 if per_store > 4 else 1
+        with ThreadPoolExecutor(max_workers=len(queries)) as pool:
+            found = list(pool.map(lambda q: tinyfish.search_marketplaces(q, key, pages=pages), queries)) if key else []
+        if found and all(groups is not None for groups in found):
+            for groups in found:  # TinyFish found marketplace links; no need to scrape their search pages
+                tasks.extend(lambda g=g, lim=per_store: g[:lim] for g in groups)
+        else:
+            for i, q in enumerate(queries):
+                lim = per_store if i == 0 else 4
+                tasks.append(lambda q=q, lim=lim: _nykaa_urls(q, client, limit=lim))
+                tasks.append(lambda q=q, lim=lim: _flipkart_urls(q, client, limit=lim))
+                tasks.append(lambda q=q, lim=lim: _amazon_urls(q, client, limit=lim))
         if active_category != "appliances" and shopify_query:
             for domain in _select_shopify_stores(active_category):
                 tasks.append(lambda d=domain, q=shopify_query, lim=shopify_limit: _shopify_urls(d, q, client, limit=lim))

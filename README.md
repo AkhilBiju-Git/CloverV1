@@ -24,7 +24,7 @@ uv run pytest                              # tests
 
 The backend serves the web app from `frontend/` on the same address, so one deployed service hosts both. Opening `frontend/index.html` directly also works; it then calls `http://localhost:8000`.
 
-Behind a reverse proxy, start uvicorn with `--proxy-headers --forwarded-allow-ips='*'` so per-visitor rate limits see real client addresses. Live results are cached in SQLite (`CLOVER_CACHE_PATH`, default `backend/.cache/clover.sqlite3`).
+Behind a reverse proxy, start uvicorn with `--proxy-headers --forwarded-allow-ips='*'` so per-visitor rate limits see real client addresses. Live results are cached in SQLite (`CLOVER_CACHE_PATH`, default `backend/.cache/clover.sqlite3`). Set `TINYFISH_API_KEY` in `backend/.env` (and start with `--env-file .env`) to find Amazon, Flipkart and Nykaa products through TinyFish's free Search and to retry pages those stores block through TinyFish Fetch; without it they are scraped directly. `CLOVER_CACHE_HOURS` (default 6) sets how long a live search stays cached; 48 suits a demo with pre-warmed queries.
 
 ## WhatsApp bot
 
