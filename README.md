@@ -37,6 +37,12 @@ The bot answers on WhatsApp: send what you're shopping for (`organic shampoo`) f
 5. In **WhatsApp > Configuration**, set the callback URL to `https://<tunnel address>/webhooks/whatsapp` and the verify token to your `WHATSAPP_VERIFY_TOKEN`, then subscribe to the `messages` field.
 6. Message the test number from a registered phone.
 
+**Without Meta business verification: Twilio's WhatsApp Sandbox.** New Meta business accounts can be restricted until the business is verified. The same bot also runs on Twilio's sandbox:
+
+1. In the Twilio Console, open **Messaging > Try it out > Send a WhatsApp message**, accept the terms, and send the shown `join <code>` from each phone that will use the bot (the trial allows 5 verified testers).
+2. Set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` (Console home page) and `TWILIO_WHATSAPP_FROM` (the sandbox number) in `backend/.env`.
+3. In the sandbox settings, set **When a message comes in** to `https://<server>/webhooks/twilio` (POST).
+
 The server rejects webhook calls not signed with the app secret. Replies that fail to send (expired token, unregistered number) are logged as warnings.
 
 ## Contributing
