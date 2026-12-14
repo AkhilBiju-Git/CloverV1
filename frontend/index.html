@@ -1343,19 +1343,25 @@ try {
 
 <script>
 const $ = (id) => document.getElementById(id);
-// Same origin when the backend serves this page; the local dev server otherwise (file:// or another port).
-const DEFAULT_API = location.protocol.startsWith("http") &&
-  (!["localhost", "127.0.0.1"].includes(location.hostname) || location.port === "8000")
-  ? location.origin
-  : "http://localhost:8000";
-(() => {
+// The API is on this page's own origin when the backend serves it; else the local dev server (file://, Live Server).
+const LOCAL_API = "http://localhost:8000";
+const apiReady = (async () => {
+  if (!location.protocol.startsWith("http")) return LOCAL_API;
+  try {
+    const res = await fetch(location.origin + "/api/health");
+    if (res.ok) return location.origin;
+  } catch {}
+  return LOCAL_API;
+})().then((base) => {
   const btn = $("api");
-  if (!btn) return;
-  btn.dataset.url = DEFAULT_API;
-  btn.setAttribute("aria-label", `Click to copy API URL ${DEFAULT_API}`);
-  btn.querySelector(".api-default").textContent = DEFAULT_API;
-})();
-const apiBase = () => ($("api")?.dataset.url || DEFAULT_API).replace(/\/$/, "");
+  if (btn) {
+    btn.dataset.url = base;
+    btn.setAttribute("aria-label", `Click to copy API URL ${base}`);
+    btn.querySelector(".api-default").textContent = base;
+  }
+  return base;
+});
+const apiBase = () => ($("api")?.dataset.url || LOCAL_API).replace(/\/$/, "");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const rupees = (n) => "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 });
 const safeUrl = (u) => (/^https?:\/\//i.test(u) ? u : "#");
@@ -1653,6 +1659,7 @@ async function call(path, options, loadingTitle, loadingSubtitle) {
   const reqId = ++activeReq;
   showLoading(loadingTitle, loadingSubtitle);
   try {
+    await apiReady;
     const res = await fetch(apiBase() + path, options);
     const data = await res.json();
     if (reqId !== activeReq) return null;
@@ -1750,6 +1757,7 @@ function pickSuggestion(idx) {
 async function fetchSuggestions(query) {
   try {
     const params = new URLSearchParams({ q: query, limit: 8 });
+    await apiReady;
     const res = await fetch(apiBase() + `/api/suggest?${params}`);
     if (!res.ok) return;
     const data = await res.json();
