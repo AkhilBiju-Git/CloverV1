@@ -85,3 +85,10 @@ def test_config_from_env(monkeypatch):
     monkeypatch.setenv("TWILIO_AUTH_TOKEN", "t")
     monkeypatch.setenv("TWILIO_WHATSAPP_FROM", "+14155238886")
     assert TwilioConfig.from_env().whatsapp_from == "whatsapp:+14155238886"
+
+
+def test_sandbox_number_spaces_are_removed(monkeypatch):
+    monkeypatch.setenv("TWILIO_ACCOUNT_SID", "AC1")
+    monkeypatch.setenv("TWILIO_AUTH_TOKEN", "t")
+    monkeypatch.setenv("TWILIO_WHATSAPP_FROM", "whatsapp:+1 415-523 8886")
+    assert TwilioConfig.from_env().whatsapp_from == "whatsapp:+14155238886"

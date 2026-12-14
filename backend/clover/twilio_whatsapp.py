@@ -9,6 +9,7 @@ import hashlib
 import hmac
 import logging
 import os
+import re
 import urllib.error
 import urllib.request
 from collections import deque
@@ -50,8 +51,8 @@ class TwilioConfig:
         missing = [names[field] for field, value in values.items() if not value]
         if missing:
             raise RuntimeError(f"Twilio WhatsApp bot is only partly configured. Also set: {', '.join(missing)}")
-        if not values["whatsapp_from"].startswith("whatsapp:"):
-            values["whatsapp_from"] = "whatsapp:" + values["whatsapp_from"]
+        number = re.sub(r"[\s()-]", "", values["whatsapp_from"].removeprefix("whatsapp:"))  # "+1 415-523 8886"
+        values["whatsapp_from"] = "whatsapp:" + number
         return cls(**values, web_url=os.environ.get("CLOVER_WEB_URL", "").strip() or None)
 
 
