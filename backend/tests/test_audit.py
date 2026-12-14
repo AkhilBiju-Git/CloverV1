@@ -10,6 +10,7 @@ def test_verified_certification_backs_matching_claim(rulebook):
     )
     assert eco.score == 40 + 40
     assert eco.verdict == "verified"
+    assert eco.verdict_label == "1 certification confirmed"  # says what was checked, not "verified eco"
     assert any(f.kind == "positive" and "backed by COSMOS Organic" in f.title for f in eco.findings)
 
 

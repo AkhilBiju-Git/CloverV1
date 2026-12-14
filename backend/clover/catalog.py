@@ -9,6 +9,7 @@ from pydantic import ValidationError
 
 from .audit import audit
 from .models import DatasetInfo, DatasetKind, Product, SnapshotFile
+from .rank import BRAND_SITE
 from .rulebook import DATA_DIR, Rulebook
 
 SNAPSHOT_DIR = DATA_DIR / "snapshot"
@@ -94,10 +95,14 @@ class Catalog:
         ]
 
     def store_names(self, products: list[Product] | None = None) -> list[str]:
-        source = products if products else self.products.values()
+        """Display names of the stores selling `products` (every store in the catalog when None).
+
+        A listing on a brand's own website is named after the brand. An empty list names no stores."""
+        source = list(self.products.values()) if products is None else products
         ids = {l.store for p in source for l in p.listings}
-        names = [name for sid, name in self.rulebook.stores.items() if sid in ids]
+        names = [name for sid, name in self.rulebook.stores.items() if sid in ids and sid != BRAND_SITE]
         for sid in sorted(ids):
             if sid not in self.rulebook.stores:
                 names.append(self.rulebook.live_store_names.get(sid, sid))
-        return names
+        brands = sorted({p.brand or "Brand store" for p in source for l in p.listings if l.store == BRAND_SITE})
+        return names + [b for b in brands if b not in names]

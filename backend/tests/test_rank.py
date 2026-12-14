@@ -18,7 +18,7 @@ def test_best_pick_is_never_flagged(catalog_of):
     results = rank(list(products), catalog_of(*products), PRICE_ONLY)
     assert results[0].id == "chemical-free"  # cheapest per ml wins on price alone...
     assert results[0].badges == ["lowest_price", "flagged"]  # ...but can't be the best pick
-    assert "best_pick" in results[1].badges
+    assert "best_pick" in results[2].badges  # the certified one, even though it ranks last on price
 
 
 def test_no_best_pick_when_every_result_is_flagged(catalog_of):
@@ -35,7 +35,32 @@ def test_best_pick_skips_out_of_stock(catalog_of):
     results = rank([sold_out, plain], catalog_of(sold_out, plain), Weights())
     assert results[0].id == "certified"  # still ranked first...
     assert "best_pick" not in results[0].badges  # ...but can't be bought now
-    assert "best_pick" in results[1].badges
+    assert results[1].badges == ["best_value", "lowest_price"]  # uncertified, so only "best value"
+
+
+def test_best_pick_must_have_a_confirmed_certification(catalog_of):
+    # The plain product wins on price and rating, but Clover only recommends a product with proven eco claims.
+    products = eyeliners()
+    results = rank(list(products), catalog_of(*products), PRICE_ONLY)
+    best = [r.id for r in results if "best_pick" in r.badges]
+    assert best == ["certified"]
+    assert not any("best_value" in r.badges for r in results)
+
+
+def test_best_value_when_nothing_is_certified(catalog_of):
+    _, _, plain = eyeliners()
+    other = make_product("other", price=900)
+    results = rank([plain, other], catalog_of(plain, other), Weights())
+    assert "best_value" in results[0].badges
+    assert not any("best_pick" in r.badges for r in results)
+
+
+def test_brand_site_listing_is_named_after_the_brand(catalog_of):
+    own = make_product("own", store="brand_site", brand="Juicy Chemistry")
+    catalog = catalog_of(own)
+    assert rank([own], catalog, Weights())[0].best_offer.store_name == "Juicy Chemistry"
+    assert catalog.store_names([own]) == ["Juicy Chemistry"]
+    assert catalog.store_names([]) == []  # no results: name no stores
 
 
 def test_eco_weight_reorders_results(catalog_of):

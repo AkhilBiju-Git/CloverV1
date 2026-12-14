@@ -54,14 +54,25 @@ def rating_score(summary: RatingSummary) -> float:
     return max(0.0, min(100.0, (adjusted - 1) / 4 * 100))
 
 
-def _offer(listing: Listing, quantity: Quantity | None, store_names: dict[str, str]) -> Offer:
+# Listings on a brand's own website use this store id; they're shown under the brand's name, not "Brand store".
+BRAND_SITE = "brand_site"
+
+
+def store_display_name(store: str, brand: str, store_names: dict[str, str]) -> str:
+    if store == BRAND_SITE and brand:
+        return brand
+    return store_names.get(store, store)
+
+
+def _offer(listing: Listing, product: Product, store_names: dict[str, str]) -> Offer:
+    quantity = product.quantity
     per_unit = unit_price(listing.price, quantity)
     discount = None
     if listing.mrp and listing.mrp > listing.price:
         discount = round((listing.mrp - listing.price) / listing.mrp * 100)
     return Offer(
         store=listing.store,
-        store_name=store_names.get(listing.store, listing.store),
+        store_name=store_display_name(listing.store, product.brand, store_names),
         url=listing.url,
         price=listing.price,
         mrp=listing.mrp,
@@ -83,7 +94,7 @@ def rank(products: list[Product], catalog: "Catalog", weights: Weights) -> list[
     for p in products:
         # In-stock offers first, then cheapest; the first offer is the best offer.
         offers = sorted(
-            (_offer(l, p.quantity, store_names) for l in p.listings),
+            (_offer(l, p, store_names) for l in p.listings),
             key=lambda o: (not o.in_stock, o.price),
         )
         rows.append((p, offers, rating_summary(p.listings)))
@@ -122,8 +133,12 @@ def rank(products: list[Product], catalog: "Catalog", weights: Weights) -> list[
     scored.sort(key=lambda t: (-t[0], t[1]))
     results = [r for _, _, r in scored]
 
-    # Clover only recommends products whose claims hold up and that can be bought now; there may be none.
+    # "Best pick" is Clover's recommendation, so it must be green: a certification confirmed with its issuer,
+    # and buyable now. When no product qualifies, the best unflagged buyable product is only "Best value".
     best_pick = next(
+        (r for r in results if r.eco.verdict in VERIFIED_VERDICTS and r.best_offer.in_stock), None
+    )
+    best_value = None if best_pick else next(
         (r for r in results if r.eco.verdict not in FLAGGED_VERDICTS and r.best_offer.in_stock), None
     )
     lowest = min(scored, key=lambda t: t[1])[2]
@@ -135,6 +150,8 @@ def rank(products: list[Product], catalog: "Catalog", weights: Weights) -> list[
     for r in results:
         if r is best_pick:
             r.badges.append("best_pick")
+        if r is best_value:
+            r.badges.append("best_value")
         if len(results) > 1 and r is lowest:
             r.badges.append("lowest_price")
         if r is top_eco and len(results) > 1:

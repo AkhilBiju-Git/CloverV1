@@ -141,7 +141,7 @@ class Scores(BaseModel):
     overall: int
 
 
-Badge = Literal["best_pick", "lowest_price", "top_eco", "flagged"]
+Badge = Literal["best_pick", "best_value", "lowest_price", "top_eco", "flagged"]
 
 
 class ProductResult(BaseModel):

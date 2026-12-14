@@ -130,7 +130,6 @@
   html.theme-fading .loading-box,
   html.theme-fading .loader-dot,
   html.theme-fading .banner,
-  html.theme-fading .footer-api-btn,
   html.theme-fading .section-heading,
   html.theme-fading .muted,
   html.theme-fading .meta-line,
@@ -141,16 +140,18 @@
   html.theme-fading .landing-card p,
   html.theme-fading .verdict-list li,
   html.theme-fading .step-num,
-  html.theme-fading .store-chip {
+  html.theme-fading .sort-select,
+  html.theme-fading .site-footer a,
+  html.theme-fading .info-sheet {
     transition:
-      background-color 1.2s cubic-bezier(0.22, 1, 0.36, 1),
-      color 1.2s cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 1.2s cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 1.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      background-color 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1) !important;
   }
   html.theme-fading .brand-mark img,
   html.theme-fading .loader-dot img {
-    transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .container {
@@ -222,6 +223,7 @@
     84%  { transform: translateY(-2px) rotate(359deg) scale(0.995); }
     100% { transform: translateY(0) rotate(360deg) scale(1); }
   }
+  html.no-splash .splash-overlay { display: none; }
   body.splashing .brand-mark { opacity: 0; }
   body.splashing .hero,
   body.splashing .search-panel,
@@ -241,8 +243,15 @@
     border-radius: var(--radius-2xs);
     padding: var(--space-10);
   }
-  .landing-card h3 { margin: var(--space-7) 0 var(--space-4); font-size: 20px; font-weight: 600; color: var(--fg); }
-  .landing-card p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--fg-muted); }
+  .landing-card h3, .how-steps h3 { margin: var(--space-7) 0 var(--space-4); font-size: 20px; font-weight: 600; color: var(--fg); }
+  .landing-card p, .how-steps p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--fg-muted); }
+  .how-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-10); }
+  .score-card { padding: var(--space-12); box-shadow: var(--shadow-xs); }
+  .score-card .landing-lead { font-size: 19px; line-height: 1.5; max-width: 760px; }
+  .text-link { display: inline-block; margin-top: var(--space-9); color: var(--fg); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+  .text-link:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+  .stores-main { margin: 0 0 var(--space-4); font-size: 22px; font-weight: 600; color: var(--fg); }
+  .stores-brands { margin: 0; max-width: 820px; font-size: 16px; line-height: 1.6; color: var(--fg-muted); }
   .step-num {
     display: inline-flex;
     align-items: center;
@@ -258,23 +267,13 @@
   .verdict-list { list-style: none; margin: var(--space-9) 0 0; padding: 0; display: grid; gap: var(--space-6); }
   .verdict-list li { display: grid; grid-template-columns: 190px 1fr; align-items: center; gap: var(--space-7); color: var(--fg-muted); }
   .verdict-list .eco-pill { justify-self: start; }
-  .store-chips { display: flex; flex-wrap: wrap; gap: var(--space-4); margin: var(--space-6) 0 var(--space-10); }
-  .store-chips:last-child { margin-bottom: 0; }
-  .store-chip {
-    background: var(--bg);
-    color: var(--fg);
-    border: 1px solid var(--alpha-01);
-    border-radius: var(--radius-pill);
-    padding: 6px 14px;
-    font-size: 14px;
-    font-weight: 500;
-  }
   @media (max-width: 920px) {
-    .landing-grid { grid-template-columns: 1fr; }
+    .landing-grid, .how-steps { grid-template-columns: 1fr; gap: var(--space-9); }
   }
   @media (max-width: 720px) {
     .landing-section { margin-top: var(--space-13); }
-    .landing-card { padding: var(--space-7); }
+    .landing-card, .score-card { padding: var(--space-7); }
+    .score-card .landing-lead { font-size: 17px; }
     .verdict-list li { grid-template-columns: 1fr; gap: var(--space-3); }
   }
   .hero,
@@ -316,6 +315,34 @@
     -webkit-tap-highlight-color: transparent;
   }
   .brand:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
+  .header-inner { position: relative; }
+  .theme-btn {
+    position: absolute;
+    right: var(--space-10);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--alpha-01);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--fg);
+    cursor: pointer;
+    transition: background-color 0.15s ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .theme-btn:hover { background: var(--alpha-01); }
+  .theme-btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+  .theme-btn svg { width: 18px; height: 18px; grid-area: 1 / 1; }
+  .theme-btn .icon-sun, html[data-theme="dark"] .theme-btn .icon-moon { display: none; }
+  html[data-theme="dark"] .theme-btn .icon-sun { display: block; }
+  body.splashing .theme-btn { opacity: 0; }
+  @media (max-width: 720px) {
+    .theme-btn { right: var(--space-7); }
+  }
   .brand-mark {
     position: relative;
     width: 34px;
@@ -386,6 +413,42 @@
     line-height: 1.4;
     color: var(--fg-muted);
   }
+
+  /* After a search: the hero hides and the search panel becomes a compact bar that stays under the header,
+     holding the search box, sort and filters. */
+  body.results-mode .hero { display: none; }
+  body.results-mode .search-panel {
+    position: sticky;
+    top: var(--header-h, 74px);
+    z-index: 30;
+    margin-top: var(--space-7);
+    margin-bottom: var(--space-8);
+    padding: var(--space-6) var(--space-7);
+  }
+  body.results-mode .mode-tabs { margin-bottom: var(--space-5); }
+  body.results-mode .mode-tab { padding-top: 6px; padding-bottom: 6px; font-size: 13px; }
+  body.results-mode .quick-chips { display: none !important; }
+  body.results-mode #controls-slot:not(:empty) { margin-top: var(--space-5); }
+  @media (max-width: 720px) {
+    body.results-mode .search-panel { padding: var(--space-5); border-radius: var(--radius-2xs); }
+    body.results-mode .mode-tabs { display: none; }
+    body.results-mode .filter-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
+    body.results-mode .filter-bar::-webkit-scrollbar { display: none; }
+    body.results-mode .sort-label { display: none; }
+    /* The keyboard's Search key submits, so the pinned bar can drop the big button on phones. */
+    body.results-mode .search-form .btn-primary { display: none; }
+  }
+  .field-error { margin: var(--space-4) 0 0; font-size: 14px; font-weight: 500; color: #b3261e; }
+  html[data-theme="dark"] .field-error { color: #ff8e85; }
+  .field-input.invalid { border-color: #b3261e; }
+  .load-more-status { width: 100%; text-align: center; padding: var(--space-8) 0; font-size: 15px; font-weight: 500; color: var(--fg-muted); }
+  .load-more-status .loader-dot { width: 36px; height: 36px; padding: 8px; margin: 0 auto var(--space-5); }
+  .spotlight-note { margin: 0; font-size: 13px; line-height: 1.4; color: var(--fg-muted); }
+  .spotlight-row.count-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .buy-link { color: var(--fg); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .buy-link:hover { text-decoration-thickness: 2px; }
+  .spotlight-card .store-at { white-space: normal; line-height: 1.4; }
+  .buy-link:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 4px; }
 
   /* Search & Link Panel */
   .search-panel {
@@ -656,21 +719,41 @@
     color: var(--fg-muted);
     margin-top: var(--space-3);
   }
+  .loading-hint {
+    font-size: 13px;
+    color: var(--fg-muted);
+    opacity: 0.8;
+    margin-top: var(--space-6);
+  }
 
   /* Filter & Sort Pills */
   .filter-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-4);
-    margin-bottom: var(--space-8);
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-6);
   }
-  .filter-divider {
-    width: 1px;
-    height: 20px;
-    background: var(--alpha-01);
-    margin: 0 var(--space-3);
+  .sort-wrap { display: inline-flex; align-items: center; gap: var(--space-4); }
+  .sort-label { font-size: 14px; font-weight: 500; color: var(--fg-muted); }
+  .sort-select {
+    appearance: none;
+    -webkit-appearance: none;
+    background: var(--on-fg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;
+    color: var(--fg);
+    border: 1px solid var(--alpha-01);
+    border-radius: 8px;
+    padding: 8px 36px 8px 12px;
+    font-family: "Inter Tight", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
   }
+  .sort-select:hover { border-color: var(--fg); }
+  .sort-select:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .filter-chips { display: flex; flex-wrap: nowrap; gap: var(--space-4); }
+  .filter-pill { white-space: nowrap; }
+  .filter-pill .tick { margin-right: 6px; font-weight: 700; }
   .filter-pill {
     background: var(--on-fg);
     color: var(--fg);
@@ -696,9 +779,14 @@
 
   .load-more-wrap {
     display: flex;
-    justify-content: center;
     margin-top: var(--space-10);
   }
+  .load-more-wrap .btn-secondary {
+    width: 100%;
+    border-radius: var(--radius-2xs);
+    box-shadow: none;
+  }
+  .load-more-wrap .btn-secondary:hover { background: var(--alpha-01); color: var(--fg); transform: none; }
   .btn-secondary {
     background: var(--on-fg);
     color: var(--fg);
@@ -720,7 +808,7 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 26.5555px;
-    align-items: start;
+    align-items: stretch;
     margin-bottom: var(--space-9);
   }
   .spotlight-card {
@@ -755,13 +843,19 @@
     font-weight: 500;
     color: var(--fg-muted);
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
   }
+  .spotlight-foot { margin-top: auto; }
   .spotlight-label {
     align-self: flex-start;
+    white-space: nowrap;
+    flex-shrink: 0;
     font-size: 13px;
     font-weight: 500;
     padding: 4px 12px;
-    border-radius: var(--radius-pill);
+    border-radius: 6px;
     background: var(--bg);
     color: var(--fg);
     border: 1px solid var(--alpha-01);
@@ -893,8 +987,8 @@
     height: 28px;
     font-size: 13px;
     font-weight: 500;
-    padding: 0 12px;
-    border-radius: var(--radius-pill);
+    padding: 0 10px;
+    border-radius: 6px;
     background: var(--bg);
     color: var(--fg);
     border: 1px solid var(--alpha-01);
@@ -945,17 +1039,23 @@
     font-weight: 500;
     white-space: nowrap;
   }
-  .eco-pill.verified { background: #e9f5ee; color: #165b33; }
-  .eco-pill.partly_verified { background: #eff4e0; color: #475e15; }
-  .eco-pill.unverified_claims { background: #fff4de; color: #8c5300; }
-  .eco-pill.not_checked { background: #eef2f7; color: #45556c; }
-  .eco-pill.misleading { background: #fdecea; color: #9c2b20; }
-  .eco-pill.no_claims { background: var(--bg); color: var(--fg-muted); }
-  html[data-theme="dark"] .eco-pill.verified { background: rgba(74, 210, 128, 0.14); color: #6de29a; }
-  html[data-theme="dark"] .eco-pill.partly_verified { background: rgba(176, 222, 82, 0.14); color: #bce66d; }
-  html[data-theme="dark"] .eco-pill.unverified_claims { background: rgba(255, 184, 77, 0.15); color: #ffc875; }
-  html[data-theme="dark"] .eco-pill.not_checked { background: rgba(148, 170, 200, 0.14); color: #b4c3d8; }
-  html[data-theme="dark"] .eco-pill.misleading { background: rgba(255, 107, 96, 0.15); color: #ff8e85; }
+  /* The colour follows the score (green 70+, amber 40-69, red below 40); grey means not scored yet. */
+  .eco-pill.eco-good, .key-dot.eco-good { background: #e9f5ee; color: #165b33; }
+  .eco-pill.eco-mid, .key-dot.eco-mid { background: #fff4de; color: #8c5300; }
+  .eco-pill.eco-low, .key-dot.eco-low { background: #fdecea; color: #9c2b20; }
+  .eco-pill.eco-none { background: var(--bg); color: var(--fg-muted); border: 1px dashed var(--alpha-01); }
+  .eco-pill.legend { background: var(--bg); color: var(--fg); border: 1px solid var(--alpha-01); }
+  html[data-theme="dark"] .eco-pill.eco-good, html[data-theme="dark"] .key-dot.eco-good { background: rgba(74, 210, 128, 0.14); color: #6de29a; }
+  html[data-theme="dark"] .eco-pill.eco-mid, html[data-theme="dark"] .key-dot.eco-mid { background: rgba(255, 184, 77, 0.15); color: #ffc875; }
+  html[data-theme="dark"] .eco-pill.eco-low, html[data-theme="dark"] .key-dot.eco-low { background: rgba(255, 107, 96, 0.15); color: #ff8e85; }
+  .score-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: var(--space-8) 0 0; font-size: 14px; color: var(--fg-muted); }
+  .key-dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+  html[data-theme="dark"] .key-dot.eco-good { background: #6de29a; }
+  html[data-theme="dark"] .key-dot.eco-mid { background: #ffc875; }
+  html[data-theme="dark"] .key-dot.eco-low { background: #ff8e85; }
+  .key-dot.eco-good { background: #2f9a5a; }
+  .key-dot.eco-mid { background: #d08a16; }
+  .key-dot.eco-low { background: #c8483b; }
 
   /* Hover-reveal drawer for "Why this score" & "All stores" */
   .hover-panel {
@@ -1061,81 +1161,61 @@
     display: flex;
     justify-content: center;
   }
-  .footer-api-btn {
-    position: relative;
-    display: inline-grid;
-    place-items: center;
-    min-width: 184px;
-    height: 34px;
-    border: 1px solid transparent;
-    border-radius: var(--radius-pill);
-    background: transparent;
-    color: var(--fg-muted);
-    font-family: "Inter Tight", sans-serif;
-    font-size: 13px;
-    font-weight: 500;
-    padding: 0 18px;
-    overflow: hidden;
-    cursor: pointer;
-    transition:
-      background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-      border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-      color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-      transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .api-label {
-    grid-area: 1 / 1;
-    white-space: nowrap;
-    transition:
-      opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-      transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-      filter 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .api-default { opacity: 1; transform: translateY(0); filter: blur(0); }
-  .api-hover, .api-copied { opacity: 0; transform: translateY(8px); filter: blur(3px); }
-
-  .footer-api-btn:not(.copied):hover,
-  .footer-api-btn:not(.copied):focus-visible {
+  .footer-links { display: flex; gap: var(--space-9); }
+  .site-footer a { color: var(--fg-muted); font-size: 14px; font-weight: 500; text-decoration: none; }
+  .site-footer a:hover { color: var(--fg); text-decoration: underline; text-underline-offset: 4px; }
+  .site-footer a:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; border-radius: 4px; }
+  .sheet-backdrop { position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, 0.45); }
+  .info-sheet {
+    position: fixed;
+    z-index: 91;
+    inset: 0;
+    margin: auto;
+    height: fit-content;
+    width: min(680px, calc(100vw - 32px));
+    max-height: min(82vh, 820px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     background: var(--on-fg);
-    border-color: var(--alpha-01);
     color: var(--fg);
-    box-shadow: 0 4px 16px rgba(29, 29, 31, 0.08);
+    border: 1px solid var(--alpha-01);
+    border-radius: var(--radius-2xs);
+    box-shadow: var(--shadow-xs);
+    padding: var(--space-12);
+    animation: super-search-fade-in 0.2s ease-out both;
   }
-  .footer-api-btn:not(.copied):hover .api-default,
-  .footer-api-btn:not(.copied):focus-visible .api-default {
-    opacity: 0;
-    transform: translateY(-8px);
-    filter: blur(3px);
+  .info-sheet[hidden], .sheet-backdrop[hidden] { display: none; }
+  .info-sheet h2 { margin: 0 0 var(--space-7); font-size: 28px; font-weight: 600; }
+  .info-sheet h3 { margin: var(--space-10) 0 var(--space-4); font-size: 18px; font-weight: 600; }
+  .info-sheet p, .info-sheet li { font-size: 16px; line-height: 1.55; color: var(--fg-muted); }
+  .info-sheet strong { color: var(--fg); font-weight: 600; }
+  .info-sheet p { margin: 0 0 var(--space-4); }
+  .info-sheet ul { margin: 0; padding-left: 20px; display: grid; gap: var(--space-4); }
+  .info-sheet .cert-list { list-style: none; padding: 0; gap: 0; }
+  .cert-list li { padding: var(--space-5) 0; border-top: 1px solid var(--alpha-01); font-size: 15px; }
+  .cert-list a { color: var(--fg); font-weight: 600; }
+  .cert-list .cert-covers { display: block; margin-top: 2px; }
+  .sheet-close {
+    position: sticky;
+    top: 0;
+    float: right;
+    width: 36px;
+    height: 36px;
+    margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-5)) 0 0;
+    border: 1px solid var(--alpha-01);
+    border-radius: var(--radius-pill);
+    background: var(--on-fg);
+    color: var(--fg);
+    font-size: 15px;
+    cursor: pointer;
   }
-  .footer-api-btn:not(.copied):hover .api-hover,
-  .footer-api-btn:not(.copied):focus-visible .api-hover {
-    opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
-  }
-  .footer-api-btn:active { transform: scale(0.96); }
-  .footer-api-btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
-  .footer-api-btn.copied {
-    background: var(--fg);
-    color: var(--on-accent);
-    border-color: var(--fg);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
-  }
-  .footer-api-btn.copied .api-default,
-  .footer-api-btn.copied .api-hover {
-    opacity: 0;
-    transform: translateY(-8px);
-    filter: blur(3px);
-  }
-  .footer-api-btn.copied .api-copied {
-    opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
+  .sheet-close:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  @media (max-width: 720px) {
+    .info-sheet { top: auto; margin: 0; width: 100vw; max-height: 88vh; border-radius: var(--radius-2xs) var(--radius-2xs) 0 0; padding: var(--space-9) var(--space-7); }
   }
 
   @media (max-width: 920px) {
-    .spotlight-row { grid-template-columns: 1fr; gap: var(--space-6); }
+    .spotlight-row, .spotlight-row.count-2 { grid-template-columns: 1fr; gap: var(--space-6); }
     .spotlight-card:hover, .spotlight-card:focus-within { border-radius: var(--radius-2xs); }
     .spotlight-card .hover-panel { position: static; border: 0; box-shadow: none; padding: 0; pointer-events: auto; }
     .spotlight-card:hover .hover-panel, .spotlight-card:focus-within .hover-panel { padding-bottom: 0; }
@@ -1205,7 +1285,7 @@
     inset: 0;
     z-index: 150;
     overflow: hidden;
-    pointer-events: all;
+    pointer-events: none; /* taps go through while it plays */
   }
   .clover-leaf {
     position: absolute;
@@ -1241,14 +1321,14 @@
     transform: translate3d(calc(var(--x, 50vw) + var(--drift, 0px)), var(--y, 50vh), 0) rotate(var(--r1, 140deg)) scale(1);
     transition:
       transform var(--fall-dur, 1250ms) cubic-bezier(0.18, 0.85, 0.32, 1) var(--fall-delay, 0ms),
-      opacity 320ms ease-out var(--fall-delay, 0ms);
+      opacity 110ms ease-out var(--fall-delay, 0ms);
   }
   .clover-leaf.blown {
     opacity: 0;
     transform: translate3d(var(--wx, 140vw), var(--wy, 40vh), 0) rotate(var(--wr, 540deg)) scale(var(--wsc, 0.86));
     transition:
       transform var(--wind-dur, 1280ms) cubic-bezier(0.38, 0.06, 0.16, 1) var(--wind-delay, 0ms),
-      opacity 920ms ease-out calc(var(--wind-delay, 0ms) + 280ms);
+      opacity 310ms ease-out calc(var(--wind-delay, 0ms) + 95ms);
   }
   .wind-ribbon {
     position: absolute;
@@ -1364,9 +1444,21 @@
 </style>
 <script>
 try {
-  if (localStorage.getItem("clover-theme") === "dark") {
+  // Your own choice wins; on a first visit, follow the device's light/dark setting.
+  const savedTheme = localStorage.getItem("clover-theme");
+  if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
     document.documentElement.dataset.theme = "dark";
   }
+} catch (_) {}
+try {
+  // The intro plays on a first visit (not again within 30 minutes, in any tab),
+  // and never when a link opens straight into results.
+  const p = new URLSearchParams(location.search);
+  const lastVisit = Number(localStorage.getItem("clover-last-visit")) || 0;
+  if (Date.now() - lastVisit < 30 * 60 * 1000 || p.has("q") || p.has("url") || p.has("product")) {
+    document.documentElement.classList.add("no-splash");
+  }
+  localStorage.setItem("clover-last-visit", String(Date.now()));
 } catch (_) {}
 </script>
 </head>
@@ -1382,11 +1474,15 @@ try {
 
 <header class="site-header">
   <div class="header-inner">
-    <button type="button" class="brand" id="theme-toggle" aria-label="Switch to dark mode" aria-pressed="false" title="Toggle dark mode">
+    <a class="brand" id="home-link" href="/" aria-label="Clover home" title="Home">
       <span class="brand-mark" aria-hidden="true">
         <img src="logo-dark.png" class="brand-img-dark" alt="">
         <img src="logo.png" class="brand-img-light" alt="">
       </span>
+    </a>
+    <button type="button" class="theme-btn" id="theme-toggle" aria-label="Switch to dark mode" aria-pressed="false" title="Dark mode">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
     </button>
   </div>
 </header>
@@ -1407,16 +1503,17 @@ try {
     <form id="search" class="search-form" autocomplete="off">
       <div class="search-wrap">
         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" id="q" class="field-input with-icon" placeholder='Search "bamboo toothbrush", "sunscreen", "cream", "shampoo"…' value="" aria-autocomplete="list" aria-controls="suggestions">
+        <input type="text" id="q" class="field-input with-icon" placeholder='Search "bamboo toothbrush", "sunscreen", "cream", "shampoo"…' value="" aria-autocomplete="list" aria-controls="suggestions" enterkeyhint="search">
         <ul id="suggestions" class="suggestions" role="listbox"></ul>
       </div>
       <button type="submit" class="btn-primary">Search</button>
     </form>
 
-    <form id="link" class="search-form hidden">
-      <input type="url" id="url" class="field-input" placeholder="Paste an Amazon.in, Flipkart, Nykaa, or eco brand product link to audit it">
+    <form id="link" class="search-form hidden" novalidate>
+      <input type="text" inputmode="url" enterkeyhint="go" id="url" class="field-input" placeholder="Paste an Amazon.in, Flipkart, Nykaa, or eco brand product link to audit it" aria-describedby="link-error">
       <button type="submit" class="btn-primary">Check Link</button>
     </form>
+    <p class="field-error" id="link-error" role="alert" hidden></p>
 
     <div class="quick-chips" id="quick-chips">
       <span class="chips-label">Try:</span>
@@ -1427,6 +1524,7 @@ try {
       <button type="button" class="chip" data-q="kajal">kajal</button>
       <button type="button" class="chip" data-q="5 star ac">5 star ac</button>
     </div>
+    <div id="controls-slot"></div>
   </section>
 
   <div id="out"></div>
@@ -1434,52 +1532,46 @@ try {
   <div id="landing">
     <section class="landing-section" aria-labelledby="how-heading">
       <h2 class="section-heading" id="how-heading">How Clover works</h2>
-      <div class="landing-grid">
-        <div class="landing-card">
+      <ol class="how-steps">
+        <li>
           <span class="step-num">1</span>
           <h3>Search once</h3>
-          <p>One search covers Amazon.in, Flipkart, Nykaa and 20 eco brand stores, so you stop opening ten tabs.</p>
-        </div>
-        <div class="landing-card">
+          <p>One search looks across Amazon.in, Flipkart, Nykaa, Myntra and 20 eco brand stores, so you stop opening ten tabs.</p>
+        </li>
+        <li>
           <span class="step-num">2</span>
           <h3>Every claim checked</h3>
           <p>"Eco-friendly", "organic", "biodegradable": each claim is checked against India's CCPA greenwashing guidelines and official certification registries.</p>
-        </div>
-        <div class="landing-card">
+        </li>
+        <li>
           <span class="step-num">3</span>
           <h3>Buy with the facts</h3>
           <p>Compare price per unit, ratings and the Eco Score side by side, with a plain-English reason for every point.</p>
-        </div>
-      </div>
+        </li>
+      </ol>
     </section>
 
     <section class="landing-section" aria-labelledby="score-heading">
       <h2 class="section-heading" id="score-heading">What the Eco Score means</h2>
-      <div class="landing-card">
+      <div class="landing-card score-card">
         <p class="landing-lead">Every product starts at 40: no evidence either way. Certifications we can confirm add points. Claims with no proof, or that can't be true, take points away.</p>
         <ul class="verdict-list">
-          <li><span class="eco-pill verified">Verified eco claims</span><span>Its certification is confirmed with the body that issued it.</span></li>
-          <li><span class="eco-pill partly_verified">Partly verified</span><span>Some claims are backed by a confirmed certification; others aren't.</span></li>
-          <li><span class="eco-pill not_checked">Not yet verified</span><span>Read live from the store just now. Its claims are shown, but not scored until we check them.</span></li>
-          <li><span class="eco-pill unverified_claims">Unverified claims</span><span>Eco claims with no certification behind them.</span></li>
-          <li><span class="eco-pill misleading">Claim can't be true</span><span>Like "100% chemical-free". Everything is made of chemicals.</span></li>
-          <li><span class="eco-pill no_claims">No eco claims</span><span>The listing makes none, so nothing is added or taken away.</span></li>
+          <li><span class="eco-pill legend">1 certification confirmed</span><span>We confirmed its certification with the body that issued it, and it backs every eco claim.</span></li>
+          <li><span class="eco-pill legend">Some claims unproven</span><span>A confirmed certification backs some claims; others have no proof.</span></li>
+          <li><span class="eco-pill legend">Unverified claims</span><span>Eco claims with no certification behind them.</span></li>
+          <li><span class="eco-pill legend">Claim can't be true</span><span>Like "100% chemical-free". Everything is made of chemicals.</span></li>
+          <li><span class="eco-pill legend">No eco claims</span><span>The listing makes none, so nothing is added or taken away.</span></li>
+          <li><span class="eco-pill eco-none">Eco score: not checked yet</span><span>Read live from the store just now. We show its claims, but give no score until we check them.</span></li>
         </ul>
+        <p class="score-key"><span class="key-dot eco-good"></span>70 and up <span class="key-dot eco-mid"></span>40 to 69 <span class="key-dot eco-low"></span>below 40: the colour always follows the score.</p>
+        <a class="text-link" href="#how-we-score">How we score, in full →</a>
       </div>
     </section>
 
     <section class="landing-section" aria-labelledby="stores-heading">
       <h2 class="section-heading" id="stores-heading">Where we look</h2>
-      <div class="landing-card">
-        <p class="landing-lead">Marketplaces</p>
-        <div class="store-chips">
-          <span class="store-chip">Amazon.in</span><span class="store-chip">Flipkart</span><span class="store-chip">Nykaa</span>
-        </div>
-        <p class="landing-lead">Eco brand stores</p>
-        <div class="store-chips">
-          <span class="store-chip">Minimalist</span><span class="store-chip">Dot &amp; Key</span><span class="store-chip">Plum</span><span class="store-chip">Juicy Chemistry</span><span class="store-chip">mCaffeine</span><span class="store-chip">Mamaearth</span><span class="store-chip">SoulTree</span><span class="store-chip">Vilvah</span><span class="store-chip">Earth Rhythm</span><span class="store-chip">Rustic Art</span><span class="store-chip">Khadi Natural</span><span class="store-chip">Biotique</span><span class="store-chip">Beco</span><span class="store-chip">Bare Necessities</span><span class="store-chip">Brown Living</span><span class="store-chip">The Better Home</span><span class="store-chip">Born Good</span><span class="store-chip">Koparo</span><span class="store-chip">Phool</span><span class="store-chip">No Nasties</span>
-        </div>
-      </div>
+      <p class="stores-main">Amazon.in · Flipkart · Nykaa · Myntra</p>
+      <p class="stores-brands">We search these, and 20 eco brand stores. Each result says which stores it came from, since not every store answers every search. The eco brands: Minimalist, Dot &amp; Key, Plum, Juicy Chemistry, mCaffeine, Mamaearth, SoulTree, Vilvah, Earth Rhythm, Rustic Art, Khadi Natural, Biotique, Beco, Bare Necessities, Brown Living, The Better Home, Born Good, Koparo, Phool and No Nasties.</p>
     </section>
   </div>
 </main>
@@ -1489,12 +1581,45 @@ try {
 </div>
 
 <footer class="site-footer">
-  <button type="button" id="api" class="footer-api-btn" data-url="http://localhost:8000" aria-label="Click to copy API URL http://localhost:8000">
-    <span class="api-label api-default">http://localhost:8000</span>
-    <span class="api-label api-hover">Click to copy</span>
-    <span class="api-label api-copied">Copied!</span>
-  </button>
+  <nav class="footer-links" aria-label="About Clover">
+    <a href="#how-we-score">How we score</a>
+    <a href="#privacy">Privacy</a>
+  </nav>
 </footer>
+
+<div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+<section class="info-sheet" id="sheet-how-we-score" role="dialog" aria-modal="true" aria-labelledby="hws-title" hidden>
+  <button type="button" class="sheet-close" aria-label="Close">✕</button>
+  <h2 id="hws-title">How we score</h2>
+  <p>Every product starts at <strong>40 out of 100</strong>, which means no evidence either way.</p>
+  <h3>What adds points</h3>
+  <p>A certification that applies to the product and that we can confirm with the body that issued it. The strongest certification counts in full, a second counts half and a third a quarter, so stacking logos can't inflate a score.</p>
+  <h3>What takes points away</h3>
+  <p>Claims that break India's <strong>CCPA Guidelines on Greenwashing (2024)</strong>:</p>
+  <ul>
+    <li><strong>Claims that can't be true</strong>, like "chemical-free" or "zero impact". These always cost points.</li>
+    <li><strong>Specific claims with no proof</strong>, like "biodegradable" or "organic" without a certification that covers it.</li>
+    <li><strong>Vague green talk</strong>, like "eco-friendly" or "natural", with nothing behind it.</li>
+  </ul>
+  <p>Penalties stop at 40 points, so a product can't drop below zero for wording alone.</p>
+  <h3>Products read live from a store</h3>
+  <p>When we read a listing live, we show its claims straight away but don't score unproven ones until we've checked them. Claims that can't be true still count against it.</p>
+  <h3>Certifications we accept</h3>
+  <p>Each one links to the issuer, so you can check it yourself.</p>
+  <ul class="cert-list" id="cert-list"><li class="muted">Loading…</li></ul>
+</section>
+<section class="info-sheet" id="sheet-privacy" role="dialog" aria-modal="true" aria-labelledby="privacy-title" hidden>
+  <button type="button" class="sheet-close" aria-label="Close">✕</button>
+  <h2 id="privacy-title">Privacy</h2>
+  <ul>
+    <li><strong>No account, no sign-in, no tracking cookies.</strong> We don't know who you are.</li>
+    <li><strong>What you search for</strong> is sent to our search provider to read store pages, and the results are kept for up to 48 hours so repeat searches are instant. They aren't linked to you.</li>
+    <li><strong>Links you paste</strong> are opened by our server only to read the product's details.</li>
+    <li><strong>In your browser</strong> we save just two things: your light or dark choice, and when you last visited (so the intro doesn't replay).</li>
+    <li><strong>When you tap through to a store</strong>, you're on their site and their privacy policy applies. We don't earn a commission.</li>
+    <li>Fonts load from Google Fonts, and our host keeps standard server logs for a short time.</li>
+  </ul>
+</section>
 
 <script>
 const $ = (id) => document.getElementById(id);
@@ -1507,22 +1632,16 @@ const apiReady = (async () => {
     if (res.ok) return location.origin;
   } catch {}
   return LOCAL_API;
-})().then((base) => {
-  const btn = $("api");
-  if (btn) {
-    btn.dataset.url = base;
-    btn.setAttribute("aria-label", `Click to copy API URL ${base}`);
-    btn.querySelector(".api-default").textContent = base;
-  }
-  return base;
-});
-const apiBase = () => ($("api")?.dataset.url || LOCAL_API).replace(/\/$/, "");
+})().then((base) => (apiBaseUrl = base));
+let apiBaseUrl = LOCAL_API;
+const apiBase = () => apiBaseUrl.replace(/\/$/, "");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const rupees = (n) => "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 });
 const safeUrl = (u) => (/^https?:\/\//i.test(u) ? u : "#");
 
 const BADGE_LABELS = {
   best_pick: "Best pick",
+  best_value: "Best value",
   lowest_price: "Lowest price",
   top_eco: "Top eco",
   flagged: "Flagged",
@@ -1536,8 +1655,10 @@ function updateModeSlider() {
   slider.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`;
 }
 
+// Switching tabs starts over, so results from one mode never sit under the other.
 function setMode(mode) {
   const isSearch = mode === "search";
+  const changed = $("tab-search").classList.contains("active") !== isSearch;
   $("tab-search").classList.toggle("active", isSearch);
   $("tab-link").classList.toggle("active", !isSearch);
   $("tab-search").setAttribute("aria-selected", String(isSearch));
@@ -1546,36 +1667,41 @@ function setMode(mode) {
   $("link").classList.toggle("hidden", isSearch);
   $("quick-chips").style.display = isSearch ? "flex" : "none";
   updateModeSlider();
+  if (changed) {
+    clearResults();
+    showLinkError("");
+    setUrl({});
+  }
+}
+
+function clearResults() {
+  activeReq++; // ignore any request still in flight
+  stopLoading();
+  viewState.data = null;
+  $("out").innerHTML = "";
+  setResultsMode(false);
 }
 
 $("tab-search").addEventListener("click", () => setMode("search"));
 $("tab-link").addEventListener("click", () => setMode("link"));
-let copyTimer = null;
-$("api").addEventListener("click", async () => {
-  const btn = $("api");
-  const url = btn.dataset.url;
-  try {
-    await navigator.clipboard.writeText(url);
-  } catch {
-    const tmp = document.createElement("textarea");
-    tmp.value = url;
-    tmp.style.position = "fixed";
-    tmp.style.opacity = "0";
-    document.body.appendChild(tmp);
-    tmp.select();
-    document.execCommand("copy");
-    tmp.remove();
-  }
-  btn.classList.add("copied");
-  clearTimeout(copyTimer);
-  copyTimer = setTimeout(() => {
-    btn.classList.remove("copied");
-  }, 1500);
-});
 window.addEventListener("resize", updateModeSlider);
 requestAnimationFrame(updateModeSlider);
 if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(updateModeSlider);
+}
+
+// The pill's colour follows the score. A product read live and not checked yet gets no score colour at all,
+// so the starting 40 never looks like a verdict.
+function ecoPill(p, { short = false } = {}) {
+  if (p.eco.verdict === "not_checked") {
+    return `<span class="eco-pill eco-none" title="Read live from the store just now. We haven't checked its claims yet.">${short ? "Eco: not checked yet" : "Eco score: not checked yet"}</span>`;
+  }
+  const tone = p.eco.score >= 70 ? "eco-good" : p.eco.score >= 40 ? "eco-mid" : "eco-low";
+  return `<span class="eco-pill ${tone}">Eco ${p.eco.score}/100${short ? "" : ` · ${esc(p.eco.verdict_label)}`}</span>`;
+}
+
+function buyLink(o) {
+  return `<a class="buy-link" href="${esc(safeUrl(o.url))}" target="_blank" rel="noopener noreferrer">${o.in_stock ? "Buy" : "View"} at ${esc(o.store_name)} ↗</a>${o.in_stock ? "" : ` <span class="muted">(out of stock)</span>`}`;
 }
 
 function ratingText(p) {
@@ -1589,7 +1715,7 @@ function hoverPanelHtml(p) {
     `<li class="f-${esc(f.kind)}">${esc(f.title)}${f.points ? ` <span class="muted">(${f.points > 0 ? "+" : ""}${esc(f.points)})</span>` : ""}<br><span class="muted">${esc(f.detail)}</span></li>`
   ).join("");
   const offers = p.offers.map((x) =>
-    `<li><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener noreferrer">${esc(x.store_name)}</a>: ${rupees(x.price)}${x.unit_label && x.unit_price ? ` (${rupees(x.unit_price)} ${esc(x.unit_label)})` : ""}${x.in_stock ? "" : " (out of stock)"}</li>`
+    `<li><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener noreferrer">${esc(x.store_name)}: ${rupees(x.price)} ↗</a>${x.unit_label && x.unit_price ? ` (${rupees(x.unit_price)} ${esc(x.unit_label)})` : ""}${x.in_stock ? "" : " (out of stock)"}</li>`
   ).join("");
   return `<button type="button" class="why-toggle" aria-expanded="false">Why this score</button>
   <div class="hover-panel">
@@ -1626,16 +1752,16 @@ function card(p, idx) {
         <a class="title-link" href="${esc(productHref)}" target="_blank" rel="noopener noreferrer" title="${esc(p.name)}">${esc(p.name)}</a>
         <div class="price-wrap"><span class="price-main">${rupees(o.price)}</span>${mrpHtml}</div>
         <div class="meta-line">${ratingText(p)}</div>
-        <div class="store-at">at ${esc(o.store_name)}${o.in_stock ? "" : " (out of stock)"}</div>
+        <div class="store-at">${buyLink(o)}</div>
         <div class="badges">${p.badges.map((b) => `<span class="badge ${esc(b)}">${esc(BADGE_LABELS[b] || b)}</span>`).join("")}</div>
-        <span class="eco-pill ${esc(p.eco.verdict)}">Eco ${p.eco.score}/100 · ${esc(p.eco.verdict_label)}</span>
+        ${ecoPill(p)}
       </div>
     </div>
     ${hoverPanelHtml(p)}
   </article>`;
 }
 
-function spotlightCard(label, kindClass, p) {
+function spotlightCard(label, kindClass, p, note = "") {
   const o = p.best_offer;
   const href = safeUrl(o.url);
   const imgUrl = p.image_url && /^https?:\/\//i.test(p.image_url) ? p.image_url : null;
@@ -1651,12 +1777,13 @@ function spotlightCard(label, kindClass, p) {
       <a class="thumb" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${thumb}</a>
       <div style="min-width:0">
         <a class="spotlight-title" href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${esc(p.name)}">${esc(p.name)}</a>
-        <div class="store-at" style="justify-self:auto; margin-top:4px;">at ${esc(o.store_name)}</div>
+        <div class="store-at" style="justify-self:auto; margin-top:4px;">${buyLink(o)}</div>
       </div>
     </div>
+    ${note ? `<p class="spotlight-note">${esc(note)}</p>` : ""}
     <div class="spotlight-foot">
       <span class="spotlight-price">${rupees(o.price)}</span>
-      <span class="eco-pill ${esc(p.eco.verdict)}">Eco ${p.eco.score}/100</span>
+      ${ecoPill(p, { short: true })}
     </div>
     ${hoverPanelHtml(p)}
   </article>`;
@@ -1664,27 +1791,39 @@ function spotlightCard(label, kindClass, p) {
 
 function buildSpotlight(products) {
   if (!products || products.length < 2) return { html: "", shownIds: new Set() };
-  const inStock = products.filter((p) => p.best_offer.in_stock);
-  const pricePool = inStock.length ? inStock : products;
-  // Picks come from the server's badges, so a flagged product is never "Best Pick" and "Top Eco" always means a
-  // certification confirmed with its issuer. Without one, the third card shows the best-rated other product.
-  const bestPick =
-    products.find((p) => p.badges.includes("best_pick")) ||
-    products.find((p) => !p.badges.includes("flagged") && p.best_offer.in_stock);
-  if (!bestPick) return { html: "", shownIds: new Set() };
-  const mostAffordable = [...pricePool].sort(
+  // Picks come from the server's badges: "Best Pick" always has a certification confirmed with its issuer, and a
+  // flagged product never leads. Without a certified product, the lead card is only "Best Value", and says why.
+  // Each product appears in one card at most.
+  const buyable = (p) => !p.badges.includes("flagged") && p.best_offer.in_stock;
+  const bestPick = products.find((p) => p.badges.includes("best_pick"));
+  const lead = bestPick || products.find((p) => p.badges.includes("best_value")) || products.find(buyable);
+  if (!lead) return { html: "", shownIds: new Set() };
+  const cards = [bestPick
+    ? ["Best Pick", "best", lead]
+    : ["Best Value", "best", lead, "None of these has a confirmed eco certification yet."]];
+  const used = new Set([lead.id]);
+  const unused = () => products.filter((p) => !used.has(p.id));
+
+  const inStock = unused().filter((p) => p.best_offer.in_stock);
+  const cheapest = [...(inStock.length ? inStock : unused())].sort(
     (a, b) => a.best_offer.price - b.best_offer.price || b.eco.score - a.eco.score
   )[0];
-  const topEco = products.find((p) => p.badges.includes("top_eco"));
+  if (cheapest) {
+    cards.push(["Most Affordable", "", cheapest]);
+    used.add(cheapest.id);
+  }
+
+  const topEco = unused().find((p) => p.badges.includes("top_eco"));
   const rated = (p) => (Number(p.rating.count) > 0 && p.rating.value != null ? p.rating.value : -1);
-  const others = products.filter((p) => p.id !== bestPick.id && p.id !== mostAffordable.id && !p.badges.includes("flagged"));
-  const topRated = [...(others.length ? others : products)].sort((a, b) => rated(b) - rated(a) || b.scores.overall - a.scores.overall)[0];
-  const third = topEco ? ["Top Eco", "eco", topEco] : ["Top Rated", "", topRated];
-  const shownIds = new Set([bestPick.id, mostAffordable.id, third[2].id]);
-  const html = `<section class="spotlight-row" aria-label="Top picks">
-    ${spotlightCard("Best Pick", "best", bestPick)}
-    ${spotlightCard("Most Affordable", "", mostAffordable)}
-    ${spotlightCard(...third)}
+  const topRated = unused()
+    .filter((p) => !p.badges.includes("flagged"))
+    .sort((a, b) => rated(b) - rated(a) || b.scores.overall - a.scores.overall)[0];
+  if (topEco) cards.push(["Top Eco", "eco", topEco]);
+  else if (topRated) cards.push(["Top Rated", "", topRated]);
+
+  const shownIds = new Set(cards.map((c) => c[2].id));
+  const html = `<section class="spotlight-row${cards.length === 2 ? " count-2" : ""}" aria-label="Top picks">
+    ${cards.map((c) => spotlightCard(...c)).join("")}
   </section>`;
   return { html, shownIds };
 }
@@ -1692,13 +1831,15 @@ function buildSpotlight(products) {
 const viewState = {
   data: null,
   products: [],
+  picks: [], // the first page of results: the top-pick cards come from these, so "Show more" can't reshuffle them
   sort: "recommended",
   filters: new Set(),
   moreLoaded: false,
+  moreAdded: 0,
   isSearch: false,
 };
 
-function applyFiltersAndSort(items) {
+function applyFilters(items) {
   let out = [...items];
   if (viewState.filters.has("verified_eco")) {
     out = out.filter((p) => p.eco.verdict === "verified" || p.eco.verdict === "partly_verified");
@@ -1709,45 +1850,96 @@ function applyFiltersAndSort(items) {
   if (viewState.filters.has("hide_flagged")) {
     out = out.filter((p) => p.eco.verdict !== "misleading" && p.eco.verdict !== "unverified_claims");
   }
+  return out;
+}
+
+function applyFiltersAndSort(items) {
+  const out = applyFilters(items);
   const priceOf = (p) => p.best_offer.price;
+  const ecoOf = (p) => (p.eco.verdict === "not_checked" ? -1 : p.eco.score); // unchecked ones go below scored ones
   if (viewState.sort === "price_asc") {
     out.sort((a, b) => priceOf(a) - priceOf(b));
   } else if (viewState.sort === "price_desc") {
     out.sort((a, b) => priceOf(b) - priceOf(a));
   } else if (viewState.sort === "eco_desc") {
-    out.sort((a, b) => b.eco.score - a.eco.score || b.scores.overall - a.scores.overall);
+    out.sort((a, b) => ecoOf(b) - ecoOf(a) || b.scores.overall - a.scores.overall);
   } else if (viewState.sort === "rating_desc") {
     out.sort((a, b) => (b.rating.value ?? 0) - (a.rating.value ?? 0) || b.rating.count - a.rating.count);
   }
   return out;
 }
 
+const SORTS = [
+  ["recommended", "Recommended"],
+  ["price_asc", "Price: Low to High"],
+  ["price_desc", "Price: High to Low"],
+  ["eco_desc", "Eco: High to Low"],
+  ["rating_desc", "Top Rated"],
+];
+// How each sort is written in the address bar (/?q=shampoo&sort=eco).
+const SORT_PARAMS = { price_asc: "price_low", price_desc: "price_high", eco_desc: "eco", rating_desc: "rating" };
+const sortFromParam = (v) => Object.keys(SORT_PARAMS).find((k) => SORT_PARAMS[k] === v) || "recommended";
+
 function filterBarHtml() {
-  const sorts = [
-    ["recommended", "Recommended"],
-    ["price_asc", "Price: Low to High"],
-    ["price_desc", "Price: High to Low"],
-    ["eco_desc", "Eco: High to Low"],
-    ["rating_desc", "Top Rated"],
-  ];
   const toggles = [
     ["verified_eco", "Verified Eco"],
     ["in_stock", "In Stock"],
     ["hide_flagged", "Hide Flagged"],
   ];
-  return `<div class="filter-bar" role="toolbar" aria-label="Sort and filter">
-    ${sorts.map(([id, label]) => `<button type="button" class="filter-pill ${viewState.sort === id ? "active" : ""}" data-sort="${id}">${label}</button>`).join("")}
-    <span class="filter-divider" aria-hidden="true"></span>
-    ${toggles.map(([id, label]) => `<button type="button" class="filter-pill ${viewState.filters.has(id) ? "active" : ""}" data-filter="${id}">${label}</button>`).join("")}
+  return `<div class="filter-bar">
+    <label class="sort-wrap">
+      <span class="sort-label">Sort:</span>
+      <select class="sort-select" id="sort-select" aria-label="Sort products">
+        ${SORTS.map(([id, label]) => `<option value="${id}" ${viewState.sort === id ? "selected" : ""}>${label}</option>`).join("")}
+      </select>
+    </label>
+    <div class="filter-chips" role="group" aria-label="Filters">
+      ${toggles.map(([id, label]) => { const on = viewState.filters.has(id); return `<button type="button" class="filter-pill ${on ? "active" : ""}" data-filter="${id}" aria-pressed="${on}">${on ? '<span class="tick" aria-hidden="true">✓</span>' : ""}${label}</button>`; }).join("")}
+    </div>
   </div>`;
 }
 
-function render(data, products, { isSearch = false, moreLoaded = false } = {}) {
+// After a search the hero gives way to a compact search bar that stays under the header with sort and filters.
+function setResultsMode(on) {
+  document.body.classList.toggle("results-mode", on);
+  document.documentElement.style.setProperty("--header-h", `${document.querySelector(".site-header").offsetHeight}px`);
+  if (!on) $("controls-slot").innerHTML = "";
+  updateModeSlider(); // the tabs change size with the mode
+}
+
+// Address bar: /?q=shampoo&sort=eco for a search, /?url=… for a checked link. A new search adds a history entry,
+// a re-sort just updates it.
+function setUrl(params, { push = false } = {}) {
+  const query = new URLSearchParams(params).toString();
+  const next = location.pathname + (query ? `?${query}` : "");
+  if (next === location.pathname + location.search) return;
+  history[push ? "pushState" : "replaceState"](null, "", next);
+  routedSearch = location.search;
+}
+function searchUrlParams() {
+  const params = { q: viewState.data?.query ?? $("q").value.trim() };
+  if (SORT_PARAMS[viewState.sort]) params.sort = SORT_PARAMS[viewState.sort];
+  return params;
+}
+
+function render(data, products, { isSearch = false } = {}) {
   viewState.data = data;
   viewState.products = products;
+  viewState.picks = products;
   viewState.isSearch = isSearch;
-  viewState.moreLoaded = moreLoaded;
+  viewState.moreLoaded = false;
+  viewState.moreAdded = 0;
   drawResults();
+}
+
+// Keeps the top of the results in view when a filter makes the list shorter, instead of leaving the page
+// scrolled into empty space below it.
+function keepResultsInView() {
+  const panel = document.querySelector(".search-panel");
+  const offset = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 74)
+    + panel.offsetHeight + 24;
+  const top = $("out").getBoundingClientRect().top + window.scrollY - offset;
+  if (window.scrollY > top) window.scrollTo({ top: Math.max(0, top) });
 }
 
 function drawResults() {
@@ -1760,23 +1952,27 @@ function drawResults() {
     ? `<p class="dym">Did you mean <a href="#" id="dym-link">${esc(data.did_you_mean)}</a>? <span class="muted">Showing results for <strong>${esc(data.did_you_mean)}</strong>.</span></p>`
     : "";
   const filtered = applyFiltersAndSort(products);
-  const scanned = data.stores_scanned && data.stores_scanned.length
-    ? `<div class="meta-bar"><span class="stores-scanned">${data.stores_scanned.length} stores scanned: ${esc(data.stores_scanned.join(", "))} · Showing ${filtered.length} product${filtered.length === 1 ? "" : "s"}</span></div>`
+  const stores = data.stores_scanned || [];
+  const scanned = stores.length
+    ? `<div class="meta-bar"><span class="stores-scanned">Results from ${esc(stores.join(", "))} · Showing ${filtered.length} product${filtered.length === 1 ? "" : "s"}</span></div>`
     : "";
   const msg = data.message ? `<p class="banner">${esc(data.message)}</p>` : "";
-  const controls = products.length > 1 ? filterBarHtml() : "";
-  const { html: spotlightHtml, shownIds } = buildSpotlight(filtered);
+  $("controls-slot").innerHTML = products.length > 1 ? filterBarHtml() : "";
+  const { html: spotlightHtml, shownIds } = buildSpotlight(applyFilters(viewState.picks));
   const remaining = filtered.filter((p) => !shownIds.has(p.id));
   const emptyFiltered = products.length > 0 && filtered.length === 0
-    ? `<p class="banner">No products match the selected filter pills. Clear a filter to see all ${products.length} products.</p>`
+    ? `<p class="banner">No products match the selected filters. Clear a filter to see all ${products.length} products.</p>`
     : "";
   const listHtml = remaining.length ? `<div class="results-list">${remaining.map(card).join("")}</div>` : "";
-  const canLoadMore = isSearch && !moreLoaded && products.length > 0 && data.can_load_more !== false;
-  const moreHtml = canLoadMore
-    ? `<div class="load-more-wrap"><button type="button" class="btn-secondary" id="load-more-btn">Show more products</button></div>`
-    : "";
+  let moreHtml = "";
+  if (isSearch && !moreLoaded && products.length > 0 && data.can_load_more !== false) {
+    moreHtml = `<div class="load-more-wrap" id="load-more-wrap"><button type="button" class="btn-secondary" id="load-more-btn">Show more products</button></div>`;
+  } else if (moreLoaded) {
+    const n = viewState.moreAdded;
+    moreHtml = `<p class="load-more-status">${n ? `${n} more product${n === 1 ? "" : "s"} added to the list.` : "No more products found."}</p>`;
+  }
 
-  $("out").innerHTML = banner + dym + scanned + msg + controls + emptyFiltered + spotlightHtml + listHtml + moreHtml;
+  $("out").innerHTML = banner + dym + scanned + msg + emptyFiltered + spotlightHtml + listHtml + moreHtml;
 
   const dymLink = $("dym-link");
   if (dymLink) {
@@ -1787,71 +1983,147 @@ function drawResults() {
       search();
     });
   }
-  $("out").querySelectorAll("[data-sort]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      viewState.sort = btn.dataset.sort;
+  const sortSelect = $("sort-select");
+  if (sortSelect) {
+    sortSelect.addEventListener("change", () => {
+      viewState.sort = sortSelect.value;
+      if (viewState.isSearch) setUrl(searchUrlParams());
       drawResults();
+      keepResultsInView();
+      $("sort-select")?.focus();
     });
-  });
-  $("out").querySelectorAll("[data-filter]").forEach((btn) => {
+  }
+  $("controls-slot").querySelectorAll("[data-filter]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const f = btn.dataset.filter;
       if (viewState.filters.has(f)) viewState.filters.delete(f);
       else viewState.filters.add(f);
       drawResults();
+      keepResultsInView();
+      $("controls-slot").querySelector(`[data-filter="${f}"]`)?.focus({ preventScroll: true });
     });
   });
   const moreBtn = $("load-more-btn");
   if (moreBtn) {
-    moreBtn.addEventListener("click", () => search({ more: true }));
+    moreBtn.addEventListener("click", loadMore);
   }
 }
 
 let activeReq = 0;
 
-function showLoading(title, subtitle) {
-  $("out").innerHTML = `<div class="loading-box" role="status" aria-live="polite">
-    <div class="loader-dot" aria-hidden="true">
+let loadingTimers = [];
+
+function stopLoading() {
+  loadingTimers.forEach(clearTimeout);
+  loadingTimers = [];
+}
+
+const LOADER_DOT = `<div class="loader-dot" aria-hidden="true">
       <img src="logo.png" class="loader-img-light" alt="">
       <img src="logo-dark.png" class="loader-img-dark" alt="">
-    </div>
+    </div>`;
+
+// steps: lines shown one after another while waiting (each matches what the server is doing at that point).
+function showLoading(title, steps) {
+  stopLoading();
+  const list = Array.isArray(steps) ? steps : [steps];
+  $("controls-slot").innerHTML = "";
+  $("out").innerHTML = `<div class="loading-box" role="status" aria-live="polite">
+    ${LOADER_DOT}
     <div>
       <div class="loading-title">${esc(title)}</div>
-      <div class="loading-sub">${esc(subtitle)}</div>
+      <div class="loading-sub" id="loading-step">${esc(list[0])}</div>
+      <div class="loading-hint" id="loading-hint">${list.length > 1 ? "New searches take about 10 seconds. Repeat searches are instant." : ""}</div>
     </div>
   </div>`;
+  list.slice(1).forEach((text, i) => {
+    loadingTimers.push(setTimeout(() => {
+      const el = $("loading-step");
+      if (el) el.textContent = text;
+    }, [2500, 6000][i] ?? 6000 + i * 3500));
+  });
+  // The server sleeps when nobody has used it for a while; say so instead of leaving people guessing.
+  let awake = false;
+  apiReady.then(() => { awake = true; });
+  loadingTimers.push(setTimeout(() => {
+    const hint = $("loading-hint");
+    if (!awake && hint) hint.textContent = "Waking the server up: it sleeps when nobody's using it, so this first search can take up to 30 seconds.";
+  }, 3000));
 }
 
-async function call(path, options, loadingTitle, loadingSubtitle) {
+async function fetchJson(path, options) {
+  await apiReady;
+  const res = await fetch(apiBase() + path, options);
+  const data = await res.json();
+  if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail));
+  return data;
+}
+
+async function call(path, options, loadingTitle, loadingSteps) {
   const reqId = ++activeReq;
-  showLoading(loadingTitle, loadingSubtitle);
+  setResultsMode(true);
+  showLoading(loadingTitle, loadingSteps);
   try {
-    await apiReady;
-    const res = await fetch(apiBase() + path, options);
-    const data = await res.json();
+    const data = await fetchJson(path, options);
     if (reqId !== activeReq) return null;
-    if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail));
+    stopLoading();
     return data;
   } catch (e) {
-    if (reqId === activeReq) $("out").innerHTML = `<p class="error-msg">Error: ${esc(e.message)}</p>`;
+    if (reqId === activeReq) {
+      stopLoading();
+      $("out").innerHTML = `<p class="error-msg">Error: ${esc(e.message)}</p>`;
+    }
   }
 }
 
-async function search({ more = false } = {}) {
+async function search({ sort = "recommended", push = true } = {}) {
   const q = $("q").value.trim();
   if (!q) return;
-  if (!more) {
-    viewState.sort = "recommended";
-    viewState.filters.clear();
-  }
-  const params = new URLSearchParams({ q, limit: more ? "50" : "12", ...(more ? { more: "true" } : {}) });
+  viewState.sort = sort;
+  viewState.filters.clear();
+  viewState.data = null;
+  setUrl(searchUrlParams(), { push });
+  window.scrollTo({ top: 0 });
+  const params = new URLSearchParams({ q, limit: "12" });
   const data = await call(
     `/api/search?${params}`,
     undefined,
-    more ? `Finding more "${q}" products…` : `Searching for "${q}"…`,
-    more ? "Expanding live search across more Indian stores" : "Scanning stores & auditing eco claims",
+    `Searching for "${q}"…`,
+    [
+      "Searching Amazon.in, Flipkart, Nykaa, Myntra and 20 eco brand stores",
+      "Reading product pages",
+      "Checking eco claims against certification registries",
+    ],
   );
-  if (data) render(data, data.results, { isSearch: true, moreLoaded: more });
+  if (data) render(data, data.results, { isSearch: true });
+}
+
+// "Show more" adds products below the ones already shown: nothing already on screen moves or changes award.
+async function loadMore() {
+  const reqId = ++activeReq;
+  const q = viewState.data.query;
+  $("load-more-wrap").innerHTML = `<div class="load-more-status" role="status" aria-live="polite">${LOADER_DOT}Finding more "${esc(q)}" products… this can take about 20 seconds.</div>`;
+  let data;
+  try {
+    data = await fetchJson(`/api/search?${new URLSearchParams({ q, limit: "50", more: "true" })}`);
+  } catch (e) {
+    if (reqId === activeReq && $("load-more-wrap")) {
+      $("load-more-wrap").innerHTML = `<p class="error-msg">Couldn't load more products: ${esc(e.message)}</p>`;
+    }
+    return;
+  }
+  if (reqId !== activeReq) return;
+  const seen = new Set(viewState.products.map((p) => p.id));
+  // Awards were given on the first page; new arrivals keep only their warning.
+  const added = data.results
+    .filter((p) => !seen.has(p.id))
+    .map((p) => ({ ...p, badges: p.badges.filter((b) => b === "flagged") }));
+  const stores = [...new Set([...(viewState.data.stores_scanned || []), ...(data.stores_scanned || [])])];
+  viewState.data = { ...viewState.data, stores_scanned: stores, message: viewState.data.message || data.message };
+  viewState.products = [...viewState.products, ...added];
+  viewState.moreLoaded = true;
+  viewState.moreAdded = added.length;
+  drawResults();
 }
 
 async function loadProduct(id) {
@@ -1863,9 +2135,31 @@ async function loadProduct(id) {
   }
 }
 
-async function checkLink(explicitUrl) {
-  const targetUrl = (explicitUrl ?? $("url").value).trim();
-  if (!targetUrl) return;
+function showLinkError(message) {
+  $("link-error").textContent = message || "";
+  $("link-error").hidden = !message;
+  $("url").classList.toggle("invalid", Boolean(message));
+  if (message) $("url").focus();
+}
+
+// A store link, with or without "https://". Returns null when it can't be one.
+function parseStoreLink(text) {
+  try {
+    const u = new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`);
+    return u.hostname.includes(".") && !/\s/.test(text) ? u.href : null;
+  } catch {
+    return null;
+  }
+}
+
+async function checkLink(explicitUrl, { push = true } = {}) {
+  const text = (explicitUrl ?? $("url").value).trim();
+  if (!text) return showLinkError("Paste a product link from a store first.");
+  const targetUrl = parseStoreLink(text);
+  if (!targetUrl) return showLinkError("That doesn't look like a link. Copy it from the store's address bar, e.g. https://www.nykaa.com/…");
+  showLinkError("");
+  setUrl({ url: targetUrl }, { push });
+  window.scrollTo({ top: 0 });
   const data = await call(
     "/api/check-link",
     {
@@ -1999,6 +2293,7 @@ $("out").addEventListener("click", (e) => {
 
 $("search").addEventListener("submit", (e) => { e.preventDefault(); hideSuggestions(); search(); });
 $("link").addEventListener("submit", (e) => { e.preventDefault(); checkLink(); });
+$("url").addEventListener("input", () => { if (!$("link-error").hidden) showLinkError(""); });
 
 function syncThemeToggleAria() {
   const btn = $("theme-toggle");
@@ -2006,7 +2301,7 @@ function syncThemeToggleAria() {
   const dark = document.documentElement.dataset.theme === "dark";
   btn.setAttribute("aria-pressed", dark ? "true" : "false");
   btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
-  btn.setAttribute("title", dark ? "Switch to light mode" : "Switch to dark mode");
+  btn.setAttribute("title", dark ? "Light mode" : "Dark mode");
 }
 syncThemeToggleAria();
 
@@ -2099,6 +2394,10 @@ function bakeLeaf(src) {
 bakeLeaf("logo.png");
 bakeLeaf("logo-dark.png");
 
+// The whole sequence runs at about a third of its original length (~1.3 s) so it never holds anyone up.
+const THEME_PACE = 0.34;
+const paced = (ms) => Math.round(ms * THEME_PACE);
+
 function toggleThemeWithWind() {
   if (isSwitchingTheme) return;
   const currentlyDark = document.documentElement.dataset.theme === "dark";
@@ -2153,8 +2452,8 @@ function toggleThemeWithWind() {
     const driftPx = ((Math.random() - 0.5) * 90).toFixed(1);
     const r0 = Math.round((Math.random() - 0.5) * 240);
     const r1 = r0 + Math.round((Math.random() < 0.5 ? 1 : -1) * (70 + Math.random() * 210));
-    const fallDur = Math.round(1040 + Math.random() * 540);
-    const fallDelay = Math.round(delayBase + Math.random() * 360);
+    const fallDur = paced(1040 + Math.random() * 540);
+    const fallDelay = paced(delayBase + Math.random() * 360);
 
     leaf.style.setProperty("--sz", `${size}px`);
     leaf.style.setProperty("--x", `${xVw}vw`);
@@ -2210,8 +2509,8 @@ function toggleThemeWithWind() {
       ribbon.style.setProperty("--rx1", windDir === 1 ? "118vw" : "-82vw");
       ribbon.style.setProperty("--ry1", `${Math.round((Math.random() - 0.6) * 12)}vh`);
       ribbon.style.setProperty("--rtilt", `${gustTilt}deg`);
-      ribbon.style.setProperty("--rdur", `${Math.round(1080 + Math.random() * 280)}ms`);
-      ribbon.style.setProperty("--rdelay", `${Math.round(b * 80)}ms`);
+      ribbon.style.setProperty("--rdur", `${paced(1080 + Math.random() * 280)}ms`);
+      ribbon.style.setProperty("--rdelay", `${paced(b * 80)}ms`);
       overlay.appendChild(ribbon);
       requestAnimationFrame(() => ribbon.classList.add("active"));
     }
@@ -2230,8 +2529,8 @@ function toggleThemeWithWind() {
       streak.style.setProperty("--sx1", windDir === 1 ? "122vw" : "-60vw");
       streak.style.setProperty("--sy1", `${Math.round(-4 - Math.random() * 8)}vh`);
       streak.style.setProperty("--stilt", `${(gustTilt + (Math.random() - 0.5) * 1.4).toFixed(1)}deg`);
-      streak.style.setProperty("--sdur", `${Math.round(860 + Math.random() * 360)}ms`);
-      streak.style.setProperty("--sdelay", `${Math.round(Math.random() * 320)}ms`);
+      streak.style.setProperty("--sdur", `${paced(860 + Math.random() * 360)}ms`);
+      streak.style.setProperty("--sdelay", `${paced(Math.random() * 320)}ms`);
       overlay.appendChild(streak);
       requestAnimationFrame(() => streak.classList.add("active"));
     }
@@ -2240,8 +2539,8 @@ function toggleThemeWithWind() {
     for (const item of leaves) {
       const windProgress = windDir === 1 ? item.xFrac : 1 - item.xFrac;
       const sizeFactor = Math.min(1, item.size / 300);
-      const windDelay = Math.round(Math.max(0, windProgress) * 340 + sizeFactor * 120 + Math.random() * 120);
-      const windDur = Math.round(1060 + sizeFactor * 260 + Math.random() * 320);
+      const windDelay = paced(Math.max(0, windProgress) * 340 + sizeFactor * 120 + Math.random() * 120);
+      const windDur = paced(1060 + sizeFactor * 260 + Math.random() * 320);
       const exitX = windDir === 1 ? 122 + Math.random() * 44 : -38 - Math.random() * 44;
       const exitY = item.yFrac * 100 - 10 + (Math.random() - 0.45) * 34;
       const spin = item.r1 + windDir * Math.round(280 + (1 - sizeFactor) * 260 + Math.random() * 240);
@@ -2260,17 +2559,81 @@ function toggleThemeWithWind() {
       document.documentElement.classList.add("theme-fading");
       void document.documentElement.offsetWidth;
       applyTheme(nextTheme);
-    }, 180);
+    }, paced(180));
 
     setTimeout(() => {
       overlay.remove();
       document.documentElement.classList.remove("theme-fading");
       isSwitchingTheme = false;
-    }, 1880);
-  }, 1860);
+    }, paced(1880));
+  }, paced(1860));
 }
 
 $("theme-toggle").addEventListener("click", toggleThemeWithWind);
+
+// Footer pages ("How we score", "Privacy") open as a sheet over the page; the address shows #how-we-score / #privacy
+// so they can be linked to directly.
+let certsLoaded = false;
+let sheetOpener = null;
+async function loadCertifications() {
+  if (certsLoaded) return;
+  try {
+    await apiReady;
+    const certs = await (await fetch(apiBase() + "/api/certifications")).json();
+    certs.sort((a, b) => a.name.localeCompare(b.name));
+    $("cert-list").innerHTML = certs.map((c) =>
+      `<li><a href="${esc(safeUrl(c.verify_url))}" target="_blank" rel="noopener noreferrer">${esc(c.name)}</a>, by ${esc(c.issuer)}<span class="cert-covers muted">${esc(c.covers)}</span></li>`
+    ).join("");
+    certsLoaded = true;
+  } catch {
+    $("cert-list").innerHTML = `<li class="muted">Couldn't load the list just now. Try again in a moment.</li>`;
+  }
+}
+function showSheet(name) {
+  document.querySelectorAll(".info-sheet").forEach((el) => { el.hidden = true; });
+  const sheet = $(`sheet-${name}`);
+  if (!sheet) return closeSheet(false);
+  if (!sheetOpener) sheetOpener = document.activeElement;
+  sheet.hidden = false;
+  sheet.scrollTop = 0;
+  $("sheet-backdrop").hidden = false;
+  document.documentElement.style.overflow = "hidden";
+  sheet.querySelector(".sheet-close").focus({ preventScroll: true });
+  if (name === "how-we-score") loadCertifications();
+}
+function closeSheet(updateUrl = true) {
+  document.querySelectorAll(".info-sheet").forEach((el) => { el.hidden = true; });
+  $("sheet-backdrop").hidden = true;
+  document.documentElement.style.overflow = "";
+  if (updateUrl && location.hash) history.replaceState(null, "", location.pathname + location.search);
+  if (sheetOpener && sheetOpener.focus) sheetOpener.focus({ preventScroll: true });
+  sheetOpener = null;
+}
+function syncSheetWithHash() {
+  const name = location.hash.slice(1);
+  if (name === "how-we-score" || name === "privacy") showSheet(name);
+  else if (!$("sheet-backdrop").hidden) closeSheet(false);
+}
+window.addEventListener("hashchange", syncSheetWithHash);
+document.querySelectorAll(".sheet-close").forEach((b) => b.addEventListener("click", () => closeSheet()));
+$("sheet-backdrop").addEventListener("click", () => closeSheet());
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("sheet-backdrop").hidden) closeSheet();
+});
+syncSheetWithHash();
+
+$("home-link").addEventListener("click", (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // let "open in new tab" work
+  e.preventDefault();
+  hideSuggestions();
+  clearResults();
+  showLinkError("");
+  $("q").value = "";
+  $("url").value = "";
+  setMode("search");
+  setUrl({}, { push: true });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
 
 function setupMinimalScrollbar() {
   const rail = $("scroll-rail");
@@ -2378,7 +2741,8 @@ function runSplash(focusSearch) {
   const backdrop = $("splash-backdrop");
   const logo = $("splash-logo");
   const target = document.querySelector(".brand-mark");
-  if (!splash || !backdrop || !logo || !target || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (!splash || !backdrop || !logo || !target || document.documentElement.classList.contains("no-splash")
+      || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     return finishSplash(focusSearch);
   }
   const maxR = Math.ceil(Math.hypot(window.innerWidth, window.innerHeight) / 2) + 24;
@@ -2412,23 +2776,35 @@ function runSplash(focusSearch) {
   }, 1180);
 }
 
-// Support links from WhatsApp bot (?q=..., ?product=..., ?url=...)
-const qs = new URLSearchParams(location.search);
-if (qs.get("url")) {
-  setMode("link");
-  $("url").value = qs.get("url");
-  runSplash(false);
-  checkLink(qs.get("url"));
-} else if (qs.get("product")) {
-  runSplash(false);
-  loadProduct(qs.get("product"));
-} else if (qs.get("q")) {
-  $("q").value = qs.get("q");
-  runSplash(false);
-  search();
-} else {
-  runSplash(true);
+// Opens what the address asks for: ?q=…&sort=… (a search), ?url=… (a checked link), ?product=… (WhatsApp links).
+function route() {
+  const qs = new URLSearchParams(location.search);
+  if (qs.get("url")) {
+    setMode("link");
+    $("url").value = qs.get("url");
+    checkLink(qs.get("url"), { push: false });
+  } else if (qs.get("product")) {
+    loadProduct(qs.get("product"));
+  } else if (qs.get("q")) {
+    setMode("search");
+    $("q").value = qs.get("q");
+    search({ sort: sortFromParam(qs.get("sort")), push: false });
+  } else {
+    setMode("search");
+    clearResults();
+    $("q").value = "";
+  }
+  return qs.has("url") || qs.has("product") || qs.has("q");
 }
+// Back/forward between searches. Opening "How we score" or "Privacy" only changes the #hash, so it doesn't re-run one.
+let routedSearch = location.search;
+window.addEventListener("popstate", () => {
+  if (location.search === routedSearch) return;
+  routedSearch = location.search;
+  hideSuggestions();
+  route();
+});
+runSplash(!route());
 </script>
 </body>
 </html>

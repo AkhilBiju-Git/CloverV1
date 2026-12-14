@@ -9,13 +9,20 @@ from .rulebook import Rulebook
 MENTIONED_CERT_FACTOR = 0.5
 _KIND_ORDER = {"violation": 0, "warning": 1, "positive": 2, "info": 3}
 VERDICT_LABELS: dict[Verdict, str] = {
-    "verified": "Verified eco claims",
-    "partly_verified": "Partly verified",
+    "verified": "Certification confirmed",
+    "partly_verified": "Some claims unproven",
     "unverified_claims": "Unverified claims",
     "not_checked": "Not yet verified",
     "misleading": "Claim can't be true",
     "no_claims": "No eco claims",
 }
+
+
+def _verdict_label(verdict: Verdict, confirmed: int) -> str:
+    """Say how much is actually confirmed: one certificate is "1 certification confirmed", not "verified eco"."""
+    if verdict == "verified":
+        return f"{confirmed} certification{'s' if confirmed != 1 else ''} confirmed"
+    return VERDICT_LABELS[verdict]
 
 
 def _join(names: list[str], word: str = "and") -> str:
@@ -168,7 +175,7 @@ def audit(product: Product, rb: Rulebook) -> EcoAssessment:
     return EcoAssessment(
         score=score,
         verdict=verdict,
-        verdict_label=VERDICT_LABELS[verdict],
+        verdict_label=_verdict_label(verdict, sum(1 for _, factor in earned if factor == 1.0)),
         breakdown=ScoreBreakdown(
             baseline=rb.baseline, certifications=round(cert_total, 1), penalties=0.0 - applied_penalty
         ),
