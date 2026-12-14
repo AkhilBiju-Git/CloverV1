@@ -1,4 +1,4 @@
-# Render Blueprint: one web service serves the web app, the API and the WhatsApp (Twilio) webhook.
+# Render Blueprint: one web service serves the web app and the API.
 # Render dashboard > New > Blueprint > this repo > pick the branch. Fill in the secrets it asks for.
 #
 # Free plan for testing: it sleeps after ~15 idle minutes (the next request takes ~30-60 s) and the search cache
@@ -26,13 +26,4 @@ services:
         value: "48"
       # Secrets: Render asks for these when the Blueprint is created (never commit them).
       - key: TINYFISH_API_KEY
-        sync: false
-      - key: TWILIO_ACCOUNT_SID
-        sync: false
-      - key: TWILIO_AUTH_TOKEN
-        sync: false
-      - key: TWILIO_WHATSAPP_FROM
-        sync: false
-      # The service's own address, e.g. https://clover.onrender.com (bot replies link here).
-      - key: CLOVER_WEB_URL
         sync: false

@@ -26,24 +26,9 @@ The backend serves the web app from `frontend/` on the same address, so one depl
 
 Behind a reverse proxy, start uvicorn with `--proxy-headers --forwarded-allow-ips='*'` so per-visitor rate limits see real client addresses. Live results are cached in SQLite (`CLOVER_CACHE_PATH`, default `backend/.cache/clover.sqlite3`). Set `TINYFISH_API_KEY` in `backend/.env` (and start with `--env-file .env`) to find Amazon, Flipkart and Nykaa products through TinyFish's free Search (one search per store); without it their search pages are scraped directly. `CLOVER_CACHE_HOURS` (default 6) sets how long a live search stays cached; 48 suits a demo with pre-warmed queries.
 
-## WhatsApp bot
+## WhatsApp bot (off)
 
-The bot answers on WhatsApp: send what you're shopping for (`organic shampoo`) for the top 3 picks, paste a product link to check its claims, or send `help`. It runs inside the backend and switches on when its settings are present.
-
-1. On [developers.facebook.com](https://developers.facebook.com/), create an app with the WhatsApp product. **WhatsApp > API Setup** shows a test number, its phone number ID and a temporary access token (valid 24 hours). Add the phones that may message the bot there (test mode allows up to 5).
-2. Copy `backend/.env.example` to `backend/.env` and fill it in. The app secret is under **App settings > Basic**. The verify token is any random string you choose.
-3. Start the backend with the settings: `uv run uvicorn clover.main:app --reload --env-file .env`
-4. Meta must reach the server over HTTPS. Locally, open a tunnel to port 8000 (for example `cloudflared tunnel --url http://localhost:8000`).
-5. In **WhatsApp > Configuration**, set the callback URL to `https://<tunnel address>/webhooks/whatsapp` and the verify token to your `WHATSAPP_VERIFY_TOKEN`, then subscribe to the `messages` field.
-6. Message the test number from a registered phone.
-
-**Without Meta business verification: Twilio's WhatsApp Sandbox.** New Meta business accounts can be restricted until the business is verified. The same bot also runs on Twilio's sandbox:
-
-1. In the Twilio Console, open **Messaging > Try it out > Send a WhatsApp message**, accept the terms, and send the shown `join <code>` from each phone that will use the bot (the trial allows 5 verified testers).
-2. Set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` (Console home page) and `TWILIO_WHATSAPP_FROM` (the sandbox number) in `backend/.env`.
-3. In the sandbox settings, set **When a message comes in** to `https://<server>/webhooks/twilio` (POST).
-
-The server rejects webhook calls not signed with the app secret. Replies that fail to send (expired token, unregistered number) are logged as warnings.
+The backend includes an optional WhatsApp bot (Meta Cloud API or Twilio). It stays off unless its keys are set (see `backend/.env.example`), and it isn't part of the current demo.
 
 ## Contributing
 
