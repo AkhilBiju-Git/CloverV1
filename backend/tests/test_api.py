@@ -126,6 +126,7 @@ def test_search_and_link_checks_are_rate_limited_per_client(client):
 def test_web_app_is_served_from_the_same_origin(client):
     page = client.get("/")
     assert page.status_code == 200 and "<html" in page.text.lower()
+    assert page.headers["cache-control"] == "no-cache"  # a redeploy reaches browsers that visited before
     assert client.get("/api/health").json()["status"] == "ok"
 
 

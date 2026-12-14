@@ -1423,9 +1423,15 @@ if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(updateModeSlider);
 }
 
+function ratingText(p) {
+  const count = Number(p.rating.count) || 0;
+  if (p.rating.value == null || count === 0) return "No reviews yet";
+  return `★ ${p.rating.value} · ${count.toLocaleString("en-IN")} ${count === 1 ? "review" : "reviews"}`;
+}
+
 function hoverPanelHtml(p) {
   const findings = p.eco.findings.map((f) =>
-    `<li class="f-${esc(f.kind)}">${esc(f.title)} <span class="muted">(${f.points > 0 ? "+" : ""}${esc(f.points)})</span><br><span class="muted">${esc(f.detail)}</span></li>`
+    `<li class="f-${esc(f.kind)}">${esc(f.title)}${f.points ? ` <span class="muted">(${f.points > 0 ? "+" : ""}${esc(f.points)})</span>` : ""}<br><span class="muted">${esc(f.detail)}</span></li>`
   ).join("");
   const offers = p.offers.map((x) =>
     `<li><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener noreferrer">${esc(x.store_name)}</a>: ${rupees(x.price)}${x.unit_label && x.unit_price ? ` (${rupees(x.unit_price)} ${esc(x.unit_label)})` : ""}${x.in_stock ? "" : " (out of stock)"}</li>`
@@ -1463,7 +1469,7 @@ function card(p, idx) {
       <div class="card-grid">
         <a class="title-link" href="${esc(productHref)}" target="_blank" rel="noopener noreferrer" title="${esc(p.name)}">${esc(p.name)}</a>
         <div class="price-wrap"><span class="price-main">${rupees(o.price)}</span>${mrpHtml}</div>
-        <div class="meta-line">★ ${p.rating.value ?? "–"} · ${Number(p.rating.count).toLocaleString("en-IN")} reviews</div>
+        <div class="meta-line">${ratingText(p)}</div>
         <div class="store-at">at ${esc(o.store_name)}${o.in_stock ? "" : " (out of stock)"}</div>
         <div class="badges">${p.badges.map((b) => `<span class="badge ${esc(b)}">${esc(BADGE_LABELS[b] || b)}</span>`).join("")}</div>
         <span class="eco-pill ${esc(p.eco.verdict)}">Eco ${p.eco.score}/100 · ${esc(p.eco.verdict_label)}</span>
@@ -1483,7 +1489,7 @@ function spotlightCard(label, kindClass, p) {
   return `<article class="spotlight-card">
     <div class="spotlight-head">
       <span class="spotlight-label ${esc(kindClass)}">${esc(label)}</span>
-      <span class="spotlight-rating">★ ${p.rating.value ?? "–"} · ${Number(p.rating.count).toLocaleString("en-IN")} reviews</span>
+      <span class="spotlight-rating">${ratingText(p)}</span>
     </div>
     <div class="spotlight-body">
       <a class="thumb" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${thumb}</a>
@@ -1504,20 +1510,25 @@ function buildSpotlight(products) {
   if (!products || products.length < 2) return { html: "", shownIds: new Set() };
   const inStock = products.filter((p) => p.best_offer.in_stock);
   const pricePool = inStock.length ? inStock : products;
+  // Picks come from the server's badges, so a flagged product is never "Best Pick" and "Top Eco" always means a
+  // certification confirmed with its issuer. Without one, the third card shows the best-rated other product.
   const bestPick =
     products.find((p) => p.badges.includes("best_pick")) ||
-    products.find((p) => p.eco.verdict !== "misleading" && p.eco.verdict !== "unverified_claims" && p.best_offer.in_stock) ||
-    products[0];
+    products.find((p) => !p.badges.includes("flagged") && p.best_offer.in_stock);
+  if (!bestPick) return { html: "", shownIds: new Set() };
   const mostAffordable = [...pricePool].sort(
     (a, b) => a.best_offer.price - b.best_offer.price || b.eco.score - a.eco.score
   )[0];
-  const topEco =
-    [...products].sort((a, b) => b.eco.score - a.eco.score || b.scores.overall - a.scores.overall)[0];
-  const shownIds = new Set([bestPick.id, mostAffordable.id, topEco.id]);
+  const topEco = products.find((p) => p.badges.includes("top_eco"));
+  const rated = (p) => (Number(p.rating.count) > 0 && p.rating.value != null ? p.rating.value : -1);
+  const others = products.filter((p) => p.id !== bestPick.id && p.id !== mostAffordable.id && !p.badges.includes("flagged"));
+  const topRated = [...(others.length ? others : products)].sort((a, b) => rated(b) - rated(a) || b.scores.overall - a.scores.overall)[0];
+  const third = topEco ? ["Top Eco", "eco", topEco] : ["Top Rated", "", topRated];
+  const shownIds = new Set([bestPick.id, mostAffordable.id, third[2].id]);
   const html = `<section class="spotlight-row" aria-label="Top picks">
     ${spotlightCard("Best Pick", "best", bestPick)}
     ${spotlightCard("Most Affordable", "", mostAffordable)}
-    ${spotlightCard("Top Eco", "eco", topEco)}
+    ${spotlightCard(...third)}
   </section>`;
   return { html, shownIds };
 }
@@ -1713,7 +1724,10 @@ async function checkLink(explicitUrl) {
   if (!data.found) return render(data, []);
   render(data, [data.product]);
   if (data.alternatives.length) {
-    $("out").innerHTML += `<h2 class="section-heading">Better Eco Alternatives</h2><div class="results-list">${data.alternatives.map(card).join("")}</div>`;
+    // Only promise "better eco" when an alternative really scores higher; otherwise they're just similar picks.
+    const greener = data.alternatives.some((a) => a.eco.score > data.product.eco.score);
+    const heading = greener ? "Better Eco Alternatives" : "Similar Products";
+    $("out").innerHTML += `<h2 class="section-heading">${heading}</h2><div class="results-list">${data.alternatives.map(card).join("")}</div>`;
   }
 }
 

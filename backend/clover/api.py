@@ -91,7 +91,10 @@ def create_app(
     @app.middleware("http")
     async def catch_unhandled_errors(request: Request, call_next):
         try:
-            return await call_next(request)
+            response = await call_next(request)
+            if response.headers.get("content-type", "").startswith("text/html"):
+                response.headers["Cache-Control"] = "no-cache"  # browsers re-check the page, so a redeploy shows up
+            return response
         except Exception as exc:
             # Catch inside CORSMiddleware so browsers get JSON + CORS headers instead of "Failed to fetch".
             log.exception("Unhandled error in API request", exc_info=exc)
