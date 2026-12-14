@@ -79,3 +79,30 @@ def test_claim_phrases_match_whole_words_only(rulebook):
     assert [t.id for t in rulebook.match_claim("Eco-Friendly packaging")] == ["eco_generic"]
     assert rulebook.match_claim("With green tea extract") == []
     assert rulebook.match_claim("Supernatural shine") == []
+
+
+def test_live_product_with_unchecked_claims_is_not_checked_not_flagged(rulebook):
+    eco = audit(make_product(claims=["Biodegradable bamboo handle"], live=True), rulebook)
+    assert eco.verdict == "not_checked"
+    assert eco.verdict_label == "Not yet verified"
+
+
+def test_live_product_without_claims_has_no_claims(rulebook):
+    assert audit(make_product(live=True), rulebook).verdict == "no_claims"
+
+
+def test_live_product_with_false_claim_is_still_misleading(rulebook):
+    assert audit(make_product(claims=["100% Chemical-Free"], live=True), rulebook).verdict == "misleading"
+
+
+def test_certification_named_on_live_page_earns_half_and_backs_claims(rulebook):
+    eco = audit(
+        make_product(
+            claims=["Certified organic"], certifications=[{"id": "cosmos_organic", "verified": False}], live=True
+        ),
+        rulebook,
+    )
+    assert eco.score == 40 + 20
+    assert eco.verdict == "not_checked"
+    assert any(f.kind == "info" and f.title == "Mentions COSMOS Organic" for f in eco.findings)
+    assert not any(f.kind == "warning" for f in eco.findings)

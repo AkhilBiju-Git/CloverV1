@@ -55,7 +55,7 @@ def bot(catalog_of):
     """A test client plus the list of (recipient, text) replies the bot sent."""
     catalog = catalog_of(*eyeliners())
     links = LinkChecker(catalog, fetch=offline)
-    app = create_app(catalog, links=links)
+    app = create_app(catalog, links=links, serve_frontend=False)  # the bot router is added below
     sent: list[tuple[str, str]] = []
     app.include_router(whatsapp_router(catalog, CONFIG, send=lambda to, body: sent.append((to, body)), links=links))
     return TestClient(app), sent

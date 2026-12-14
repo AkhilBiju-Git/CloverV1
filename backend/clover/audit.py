@@ -5,11 +5,14 @@ from collections import defaultdict
 from .models import CertificationResult, EcoAssessment, Finding, Product, ScoreBreakdown, Verdict
 from .rulebook import Rulebook
 
+# A certification named on a live store page that we haven't looked up in the issuer's registry yet.
+MENTIONED_CERT_FACTOR = 0.5
 _KIND_ORDER = {"violation": 0, "warning": 1, "positive": 2, "info": 3}
 VERDICT_LABELS: dict[Verdict, str] = {
     "verified": "Verified eco claims",
     "partly_verified": "Partly verified",
     "unverified_claims": "Unverified claims",
+    "not_checked": "Not yet verified",
     "misleading": "Claim can't be true",
     "no_claims": "No eco claims",
 }
@@ -23,7 +26,7 @@ def audit(product: Product, rb: Rulebook) -> EcoAssessment:
     category = product.category
     category_label = rb.categories[category].label.lower()
     findings: list[Finding] = []
-    earned = []  # verified + relevant certifications
+    earned = []  # (certification, factor): verified ones count fully, ones mentioned on a live page count half
     backed_by: dict[str, list[str]] = defaultdict(list)  # claim tag -> cert names that prove it
     unbacked = False
 
@@ -38,6 +41,10 @@ def audit(product: Product, rb: Rulebook) -> EcoAssessment:
                 points=0,
                 source=cert.issuer,
             ))
+        elif not claim.verified and product.live:
+            earned.append((cert, MENTIONED_CERT_FACTOR))
+            for tag in cert.substantiates:
+                backed_by[tag].append(cert.name)
         elif not claim.verified:
             unbacked = True
             findings.append(Finding(
@@ -49,22 +56,32 @@ def audit(product: Product, rb: Rulebook) -> EcoAssessment:
                 source=cert.issuer,
             ))
         else:
-            earned.append(cert)
+            earned.append((cert, 1.0))
             for tag in cert.substantiates:
                 backed_by[tag].append(cert.name)
 
     # Best certification counts fully, the next ones count less (diminishing returns).
     cert_points: dict[str, float] = {}
-    for i, cert in enumerate(sorted(earned, key=lambda c: -c.points)):
-        points = cert.points * rb.cert_weights[min(i, len(rb.cert_weights) - 1)]
+    for i, (cert, factor) in enumerate(sorted(earned, key=lambda e: -e[0].points * e[1])):
+        points = cert.points * factor * rb.cert_weights[min(i, len(rb.cert_weights) - 1)]
         cert_points[cert.id] = points
-        findings.append(Finding(
-            kind="positive",
-            title=f"Certified: {cert.name}",
-            detail=f"{cert.covers} Confirmed in the issuer's registry.",
-            points=round(points, 1),
-            source=cert.issuer,
-        ))
+        if factor == 1.0:
+            findings.append(Finding(
+                kind="positive",
+                title=f"Certified: {cert.name}",
+                detail=f"{cert.covers} Confirmed in the issuer's registry.",
+                points=round(points, 1),
+                source=cert.issuer,
+            ))
+        else:
+            findings.append(Finding(
+                kind="info",
+                title=f"Mentions {cert.name}",
+                detail=f"{cert.covers} The store page names this certification, but we haven't checked the "
+                "issuer's registry yet, so it earns half points.",
+                points=round(points, 1),
+                source=cert.issuer,
+            ))
 
     # 2. Claims: each claim type counts once per product.
     hits: dict[str, list[str]] = {}
@@ -85,7 +102,9 @@ def audit(product: Product, rb: Rulebook) -> EcoAssessment:
         elif backed_by.get(tag_id):
             findings.append(Finding(
                 kind="positive", title=f'"{tag.label}" claim is backed by {_join(backed_by[tag_id])}',
-                detail=f"Listing says {quoted}. A verified certification supports this claim.",
+                detail=f"Listing says {quoted}. "
+                + ("A certification named on the page supports this claim." if product.live
+                   else "A verified certification supports this claim."),
                 points=0, source=rb.claims_source,
             ))
         else:
@@ -117,6 +136,8 @@ def audit(product: Product, rb: Rulebook) -> EcoAssessment:
     verdict: Verdict
     if any(f.kind == "violation" for f in findings):
         verdict = "misleading"
+    elif product.live:  # nothing on a live page is checked yet: claims and certifications await verification
+        verdict = "not_checked" if earned or unbacked else "no_claims"
     elif earned and not unbacked:
         verdict = "verified"
     elif earned:

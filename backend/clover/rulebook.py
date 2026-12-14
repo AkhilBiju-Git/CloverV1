@@ -22,6 +22,11 @@ def phrase_pattern(phrase: str) -> re.Pattern[str]:
     return re.compile(r"(?<!\w)" + re.escape(normalize(phrase)) + r"(?!\w)")
 
 
+def _label_pattern(phrase: str) -> re.Pattern[str]:
+    """Like phrase_pattern, but "5 star" must not match inside a review score like "4.5 star"."""
+    return re.compile(r"(?<![\w.])" + re.escape(normalize(phrase)) + r"(?!\w)")
+
+
 @dataclass(frozen=True)
 class Category:
     id: str
@@ -40,6 +45,7 @@ class Certification:
     substantiates: frozenset[str]
     covers: str
     verify_url: str | None
+    patterns: tuple[re.Pattern[str], ...] = ()  # name + aliases, to spot the label named on a store page
 
 
 @dataclass(frozen=True)
@@ -69,6 +75,20 @@ class Rulebook:
     def match_claim(self, claim: str) -> list[ClaimTag]:
         text = normalize(claim)
         return [tag for tag in self.claim_tags.values() if any(p.search(text) for p in tag.patterns)]
+
+    def match_certifications(self, text: str, category: str) -> list[Certification]:
+        """Certifications relevant to `category` that `text` names (e.g. "FSC certified bamboo handle")."""
+        norm = normalize(text)
+        found = [
+            c for c in self.certifications.values()
+            if category in c.categories and any(p.search(norm) for p in c.patterns)
+        ]
+        # One label per issuer: a page naming "5 star" and "3 star" (BEE) keeps the best band only.
+        best: dict[str, Certification] = {}
+        for c in found:
+            if c.issuer not in best or c.points > best[c.issuer].points:
+                best[c.issuer] = c
+        return list(best.values())
 
     def certs_backing(self, tag_id: str, category: str) -> list[Certification]:
         return [c for c in self.certifications.values() if tag_id in c.substantiates and category in c.categories]
@@ -174,6 +194,7 @@ def load_rulebook(root: Path = RULEBOOK_DIR) -> Rulebook:
             substantiates=frozenset(c["substantiates"]),
             covers=c["covers"],
             verify_url=c.get("verify_url"),
+            patterns=tuple(_label_pattern(p) for p in [c["name"], *c.get("aliases", [])]),
         )
 
     scoring = claims["scoring"]

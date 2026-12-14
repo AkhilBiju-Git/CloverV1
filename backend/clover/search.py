@@ -1,5 +1,6 @@
 """Turns a shopper's query into matching products: product-type keywords first, fuzzy name/brand match second."""
 
+import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -7,7 +8,7 @@ from rapidfuzz import fuzz
 
 from .catalog import Catalog
 from .models import Product, SearchResponse, Weights
-from .rank import rank
+from .rank import rank, rating_summary
 from .rulebook import Rulebook, normalize
 
 if TYPE_CHECKING:
@@ -22,16 +23,85 @@ _FILLER = frozenset(
 _PREFERENCE = frozenset("eco green certified herbal safe".split())
 FUZZY_THRESHOLD = 80
 
+# Budget and rating filters, read before anything else ("kajal under ₹300", "4+ stars", "between 200 and 500").
+_CUR = r"(?:rs\.?|inr|₹)"
+_AMOUNT = rf"{_CUR}?\s*(\d[\d,]*(?:\.\d+)?)\s*(k)?(?:\s*(?:rs|rupees|inr)\b|\s*/-)?"
+_RATING = re.compile(
+    r"(?:rated|rating)\s*(?:of\s*)?(?:above|over|at ?least)?\s*(\d(?:\.\d)?)\s*\+?(?:\s*stars?)?"
+    r"|(?:above|over|at ?least)\s*(\d(?:\.\d)?)\s*stars?"
+    r"|(\d(?:\.\d)?)\s*\+\s*(?:stars?|rated|rating)?"
+    r"|(\d(?:\.\d)?)\s*stars?\s*(?:and|&|or)\s*(?:above|up|more)"
+)
+_RANGE = re.compile(rf"(?:between|from)\s+{_AMOUNT}\s*(?:and|to|-)\s*{_AMOUNT}|{_CUR}\s*(\d[\d,]*)\s*(k)?\s*(?:-|to)\s*{_AMOUNT}")
+_MAX = re.compile(
+    rf"(?:under|below|less than|within|upto|up to|max(?:imum)?|budget(?: of)?|cheaper than|not more than)\s*{_AMOUNT}(?!\s*stars?)"
+)
+_MIN = re.compile(rf"(?:above|over|more than|min(?:imum)?|at ?least|starting(?: at| from)?)\s*{_AMOUNT}(?!\s*stars?)")
+
 
 @dataclass(frozen=True)
 class ParsedQuery:
     category: str | None
     product_types: tuple[tuple[str, str], ...]  # (category, product_type)
     terms: str  # leftover words for name/brand matching
+    min_price: float | None = None
+    max_price: float | None = None
+    min_rating: float | None = None
+    text: str = ""  # the query without its budget/rating words (what we send to stores)
+
+
+def _amount(number: str, k: str | None) -> float:
+    return float(number.replace(",", "")) * (1000 if k else 1)
+
+
+def read_filters(q: str) -> tuple[str, float | None, float | None, float | None]:
+    """Pull price and rating limits out of a query: (rest of query, min price, max price, min rating)."""
+    text = q.lower()
+    lo = hi = rating = None
+
+    def cut(m: re.Match) -> None:
+        nonlocal text
+        text = text[: m.start()] + " " + text[m.end():]
+
+    for m in _RATING.finditer(text):
+        value = float(next(g for g in m.groups() if g))
+        if value <= 5:
+            rating = value
+            cut(m)
+            break
+    if m := _RANGE.search(text):
+        g = m.groups()
+        a, b = (_amount(g[0], g[1]), _amount(g[2], g[3])) if g[0] else (_amount(g[4], g[5]), _amount(g[6], g[7]))
+        lo, hi = min(a, b), max(a, b)
+        cut(m)
+    else:
+        if m := _MAX.search(text):
+            hi = _amount(m.group(1), m.group(2))
+            cut(m)
+        if (m := _MIN.search(text)) and (_amount(m.group(1), m.group(2)) > 5 or re.search(_CUR, m.group(0))):
+            lo = _amount(m.group(1), m.group(2))
+            cut(m)
+    return " ".join(text.split()), lo, hi, rating
+
+
+def within_filters(product: Product, parsed: "ParsedQuery") -> bool:
+    """Whether a product's best offer fits the query's budget and rating limits."""
+    prices = [l.price for l in product.listings if l.in_stock] or [l.price for l in product.listings]
+    best = min(prices)
+    if parsed.max_price is not None and best > parsed.max_price:
+        return False
+    if parsed.min_price is not None and best < parsed.min_price:
+        return False
+    if parsed.min_rating is not None:
+        rating = rating_summary(product.listings).value
+        if rating is None or rating < parsed.min_rating:
+            return False
+    return True
 
 
 def parse_query(q: str, rb: Rulebook, category: str | None = None) -> ParsedQuery:
-    text = normalize(q)
+    rest, min_price, max_price, min_rating = read_filters(q)
+    text = normalize(rest)
     matches = []  # (start, end, category, product_type)
     for cat in rb.categories.values():
         if category and cat.id != category:
@@ -51,7 +121,10 @@ def parse_query(q: str, rb: Rulebook, category: str | None = None) -> ParsedQuer
 
     ignore = _FILLER | _PREFERENCE | rb.claim_words
     terms = " ".join(w for w in text.split() if w not in ignore)
-    return ParsedQuery(category=detected, product_types=types, terms=terms)
+    return ParsedQuery(
+        category=detected, product_types=types, terms=terms,
+        min_price=min_price, max_price=max_price, min_rating=min_rating, text=rest,
+    )
 
 
 def find_products(catalog: Catalog, parsed: ParsedQuery) -> list[Product]:
@@ -213,36 +286,46 @@ def run_search(
     parsed = parse_query(q, catalog.rulebook, category)
     products = find_products(catalog, parsed)
     did_you_mean: str | None = None
-    effective_q, effective_parsed = q, parsed
+    effective_parsed = parsed
 
     if not products and not parsed.product_types and parsed.terms:
-        corrected = suggest_correction(q, catalog.rulebook, catalog, category)
+        corrected = suggest_correction(parsed.text, catalog.rulebook, catalog, category)
         if corrected:
             did_you_mean = corrected
-            effective_q = corrected
-            effective_parsed = parse_query(corrected, catalog.rulebook, category)
+            corrected_parsed = parse_query(corrected, catalog.rulebook, category)
+            # keep the budget/rating limits the shopper typed
+            effective_parsed = ParsedQuery(
+                category=corrected_parsed.category, product_types=corrected_parsed.product_types,
+                terms=corrected_parsed.terms, min_price=parsed.min_price, max_price=parsed.max_price,
+                min_rating=parsed.min_rating, text=corrected_parsed.text,
+            )
             products = find_products(catalog, effective_parsed)
 
-    if live is not None and (more or len(products) < 3) and (effective_parsed.product_types or effective_parsed.terms or category):
+    products = [p for p in products if within_filters(p, effective_parsed)]
+    searchable = bool(effective_parsed.product_types or effective_parsed.terms or category)
+    if live is not None and (more or len(products) < 3) and searchable:
         seen_ids = {p.id for p in products}
-        for item in live.search(effective_q, effective_parsed, category, more=more):
-            if item.id not in seen_ids:
+        for item in live.search(effective_parsed.text, effective_parsed, category, more=more):
+            if item.id not in seen_ids and within_filters(item, effective_parsed):
                 products.append(item)
                 seen_ids.add(item.id)
     results = rank(products, catalog, weights)
+    filtered = any(v is not None for v in (parsed.min_price, parsed.max_price, parsed.min_rating))
 
     message = None
     if not results:
-        if not effective_parsed.product_types and not effective_parsed.terms and not category:
+        if not searchable:
             message = 'Tell us what you\'re shopping for, e.g. "organic shampoo".'
+        elif filtered:
+            message = "No matching products in that price or rating range right now. Try widening it."
         elif live is not None:
             message = "No matching products found in our snapshot or live stores right now."
         else:
             message = "No matches in our product snapshot yet. Live lookup across stores is coming soon."
     elif any(r.id not in catalog.products for r in results[:limit]):
         message = (
-            "Live results read from store pages just now. We haven't checked their certifications yet, "
-            "so eco claims on live items count as unverified."
+            "Live results read from store pages just now. We haven't checked their claims or certifications "
+            "with the issuers yet, so their Eco Scores are provisional."
         )
 
     return SearchResponse(
@@ -255,5 +338,6 @@ def run_search(
         total_results=len(results),
         message=message,
         did_you_mean=did_you_mean,
+        can_load_more=live is not None and not more and searchable,
         dataset=catalog.dataset,
     )

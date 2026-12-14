@@ -18,11 +18,13 @@ Needs [uv](https://docs.astral.sh/uv/) (it installs Python 3.13 and every depend
 
 ```bash
 cd backend
-uv run uvicorn clover.main:app --reload    # http://localhost:8000, docs at /docs
+uv run uvicorn clover.main:app --reload    # web app at http://localhost:8000, API docs at /docs
 uv run pytest                              # tests
 ```
 
-Then open `frontend/index.html` in a browser to try it.
+The backend serves the web app from `frontend/` on the same address, so one deployed service hosts both. Opening `frontend/index.html` directly also works; it then calls `http://localhost:8000`.
+
+Behind a reverse proxy, start uvicorn with `--proxy-headers --forwarded-allow-ips='*'` so per-visitor rate limits see real client addresses. Live results are cached in SQLite (`CLOVER_CACHE_PATH`, default `backend/.cache/clover.sqlite3`).
 
 ## WhatsApp bot
 

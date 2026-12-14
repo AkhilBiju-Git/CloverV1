@@ -104,3 +104,15 @@ def test_page_we_cannot_use(catalog):
     result = LinkChecker(catalog, fetch=store).check(LIVE_URL, Weights())
     assert not result.found and "don't compare that kind of product" in result.message
     assert LinkChecker(catalog, fetch=offline).check(LIVE_URL, Weights()).message == UNREACHABLE
+
+
+def test_live_page_naming_a_certification_gets_half_credit(catalog):
+    html = flipkart_page("BrightLash Organic Eyeliner, COSMOS Certified Organic").replace(
+        "Flipkart.com: Only Genuine Products.", "Leaping Bunny approved. Flipkart.com: Only Genuine Products."
+    )
+    result = LinkChecker(catalog, fetch=FakeStore({LIVE_URL: Page(url=LIVE_URL, html=html)})).check(LIVE_URL, Weights())
+    eco = result.product.eco
+    assert {c.id for c in eco.certifications} == {"cosmos_organic", "leaping_bunny"}
+    assert not any(c.verified for c in eco.certifications)
+    assert eco.verdict == "not_checked"
+    assert eco.score == 40 + 20 + 5  # COSMOS 40 and Leaping Bunny 20 at half, the second at its diminished weight

@@ -1,7 +1,8 @@
+import pytest
 from factories import eyeliners
 
 from clover.models import Weights
-from clover.search import find_products, parse_query, run_search, suggest_correction, suggest_queries
+from clover.search import find_products, parse_query, read_filters, run_search, suggest_correction, suggest_queries
 
 
 def test_eco_words_are_preferences_not_filters(rulebook, catalog_of):
@@ -47,3 +48,29 @@ def test_suggest_queries_supports_prefixes_and_typos(catalog_of):
     assert "toothbrush" in suggest_queries(catalog, "toot")
     assert "toothbrush" in suggest_queries(catalog, "tootb")
     assert "organic eyeliner" in suggest_queries(catalog, "organic eye")
+
+
+@pytest.mark.parametrize("q, expected", [
+    ("kajal under 300", ("kajal", None, 300.0, None)),
+    ("kajal under ₹300", ("kajal", None, 300.0, None)),
+    ("shampoo between 200 and 500", ("shampoo", 200.0, 500.0, None)),
+    ("shampoo ₹200-500", ("shampoo", 200.0, 500.0, None)),
+    ("5 star ac under 40k", ("5 star ac", None, 40000.0, None)),
+    ("ac above rs 30,000", ("ac", 30000.0, None, None)),
+    ("toothbrush above 4 stars under 150", ("toothbrush", None, 150.0, 4.0)),
+    ("shampoo 4+ stars", ("shampoo", None, None, 4.0)),
+    ("1.5 ton 5 star ac", ("1.5 ton 5 star ac", None, None, None)),  # BEE stars, not a rating filter
+    ("shampoo 300ml", ("shampoo 300ml", None, None, None)),
+])
+def test_read_filters(q, expected):
+    assert read_filters(q) == expected
+
+
+def test_budget_filters_results(catalog_of):
+    catalog = catalog_of(*eyeliners())
+    res = run_search(catalog, "eyeliner under 400", None, Weights(), 10)
+    assert {r.id for r in res.results} == {"chemical-free", "plain"}
+    res = run_search(catalog, "eyeliner 4+ stars", None, Weights(), 10)
+    assert {r.id for r in res.results} == {"certified", "plain"}
+    res = run_search(catalog, "eyeliner under 100", None, Weights(), 10)
+    assert res.results == [] and "price or rating range" in res.message

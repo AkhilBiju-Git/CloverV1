@@ -1,8 +1,7 @@
 """Live internet search fallback: discovers products across Indian stores and audits them with the rulebook."""
 
+import json
 import re
-import time
-from collections import OrderedDict
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import quote_plus
@@ -10,9 +9,10 @@ from urllib.parse import quote_plus
 import httpx2
 from rapidfuzz import fuzz
 
+from ..cache import TTLCache
 from ..catalog import Catalog, canonical_url
 from ..linkcheck import build_live_product, live_store
-from ..models import Product
+from ..models import Listing, Product
 from ..rulebook import LiveStore, load_live_stores, normalize
 from ..search import ParsedQuery
 from .storepage import USER_AGENT, FetchError, Page, fetch_page
@@ -21,15 +21,21 @@ SHOPIFY_ECO_STORES: tuple[LiveStore, ...] = load_live_stores().shopify_stores
 DISCOVERY_TIMEOUT = 6.0
 PAGE_TIMEOUT = 7.0
 MAX_CANDIDATES = 28
-CACHE_SECONDS = 30 * 60
-CACHE_SIZE = 64
+MORE_CANDIDATES = 44
+CACHE_SECONDS = 6 * 60 * 60
+EMPTY_CACHE_SECONDS = 10 * 60  # a blocked or empty search is retried sooner, but not on every request
 
 _AMAZON_LINK = re.compile(r'/dp/([A-Z0-9]{10})')
 _FLIPKART_LINK = re.compile(r'/[^"\'\s>]+/p/itm[0-9a-zA-Z]+')
 _NYKAA_LINK = re.compile(r'/[^"\'\s>]+/p/\d+')
 _ECO_HINTS = frozenset("eco organic natural bamboo biodegradable compostable herbal vegan sustainable".split())
 
-Discoverer = Callable[[str, ParsedQuery, str | None], list[str]]
+Discoverer = Callable[..., list[str]]  # (query, parsed, category, *, max_candidates) -> product URLs
+_PACK = re.compile(r"\b(?:pack|set|combo) of (\d+)\b|\b(\d+)\s*(?:pcs|pieces|pc|count)\b")
+_BUNDLE_WORDS = frozenset("and with combo kit set plus gift".split())
+_NOISE = re.compile(
+    r"\(.*?\)|\[.*?\]|\b(?:pack|set|combo) of \d+\b|\b\d+(?:\.\d+)?\s*(?:ml|l|ltr|g|gm|kg|pcs|pieces|pc|count)\b"
+)
 
 
 def _amazon_urls(query: str, client: httpx2.Client, limit: int = 4) -> list[str]:
@@ -156,20 +162,47 @@ def discover_product_urls(
     return _interleave(groups, max_candidates)
 
 
+def _pack_count(name: str) -> int:
+    m = _PACK.search(name.lower())
+    return int(m.group(1) or m.group(2)) if m else 1
+
+
+def _core_name(product: Product) -> str:
+    """The name without the brand, pack sizes, bracketed extras and punctuation (stores pad titles differently)."""
+    text = _NOISE.sub(" ", product.name.lower())
+    text = re.sub(r"[^\w\s]", " ", text)
+    brand = set(normalize(product.brand).split())
+    return " ".join(w for w in normalize(text).split() if w not in brand)
+
+
+def _same_product(a: Product, b: Product) -> bool:
+    if (a.category, a.product_type) != (b.category, b.product_type):
+        return False
+    if a.quantity and b.quantity and a.quantity != b.quantity:
+        return False
+    if _pack_count(a.name) != _pack_count(b.name):
+        return False
+    core_a, core_b = _core_name(a), _core_name(b)
+    brand_a, brand_b = normalize(a.brand), normalize(b.brand)
+    known = "unknown brand" not in (brand_a, brand_b)
+    if known and fuzz.partial_ratio(brand_a, brand_b) < 90:
+        return False
+    if fuzz.token_sort_ratio(core_a, core_b) >= 88:
+        return True
+    # Stores pad titles with SEO words ("... Shampoo for Hair Growth & Hair Fall Control"): the same product's
+    # shorter title is then a prefix of the longer one. Extras that make it a bundle don't count.
+    short, long = sorted((core_a.split(), core_b.split()), key=len)
+    return (
+        known and len(short) >= 2 and long[: len(short)] == short
+        and not _BUNDLE_WORDS.intersection(long[len(short):])
+    )
+
+
 def _merge_same_products(products: list[Product]) -> list[Product]:
     """Combine listings for the same product found on multiple stores."""
     merged: list[Product] = []
     for prod in products:
-        prod_name = normalize(prod.name)
-        target = next(
-            (
-                existing for existing in merged
-                if existing.category == prod.category
-                and existing.product_type == prod.product_type
-                and fuzz.token_sort_ratio(normalize(existing.name), prod_name) >= 88
-            ),
-            None,
-        )
+        target = next((existing for existing in merged if _same_product(existing, prod)), None)
         if target is None:
             merged.append(prod.model_copy(deep=True))
             continue
@@ -181,6 +214,8 @@ def _merge_same_products(products: list[Product]) -> list[Product]:
         for claim in prod.claims:
             if claim not in target.claims:
                 target.claims.append(claim)
+        known_certs = {c.id for c in target.certifications}
+        target.certifications.extend(c for c in prod.certifications if c.id not in known_certs)
     return merged
 
 
@@ -192,31 +227,53 @@ class LiveSearcher:
         catalog: Catalog,
         fetch: Callable[..., Page] = fetch_page,
         discover: Discoverer = discover_product_urls,
+        cache: TTLCache | None = None,
     ):
         self.catalog = catalog
         self.fetch = fetch
         self.discover = discover
-        self._cache: OrderedDict[tuple[str, str | None], tuple[float, list[Product]]] = OrderedDict()
+        self._cache = cache or TTLCache()
 
     @classmethod
     def offline(cls, catalog: Catalog) -> "LiveSearcher":
         """A no-network instance for offline unit tests."""
-        return cls(catalog, fetch=lambda *a, **kw: (_ for _ in ()).throw(FetchError("offline")), discover=lambda *_: [])
+        return cls(
+            catalog, fetch=lambda *a, **kw: (_ for _ in ()).throw(FetchError("offline")), discover=lambda *a, **kw: []
+        )
+
+    def other_listings(self, product: Product) -> list[Listing]:
+        """Listings of the same product on other stores, for a product read from one store's page."""
+        brand = "" if normalize(product.brand) == "unknown brand" else product.brand
+        query = f"{brand} {_core_name(product)}".strip()
+        parsed = ParsedQuery(
+            category=product.category, product_types=((product.category, product.product_type),), terms=""
+        )
+        stores = {l.store for l in product.listings}
+        out: list[Listing] = []
+        for other in self.search(query, parsed, product.category):
+            if other.id == product.id or not _same_product(product, other):
+                continue
+            for listing in other.listings:
+                if listing.store not in stores:
+                    out.append(listing)
+                    stores.add(listing.store)
+        return out
 
     def search(
         self, query: str, parsed: ParsedQuery, category: str | None = None, *, more: bool = False
     ) -> list[Product]:
-        key = (normalize(query), category, more)
+        key = "search:" + json.dumps([normalize(query), category, more])
         hit = self._cache.get(key)
-        if hit and time.monotonic() - hit[0] < CACHE_SECONDS:
-            return hit[1]
+        if hit is not None:
+            return [Product.model_validate(p) for p in hit]
+        products = self._search(query, parsed, category, more)
+        self._cache.set(
+            key, [p.model_dump(mode="json") for p in products], CACHE_SECONDS if products else EMPTY_CACHE_SECONDS
+        )
+        return products
 
-        if self.discover is discover_product_urls:
-            urls = discover_product_urls(
-                query, parsed, category, max_candidates=44 if more else MAX_CANDIDATES
-            )
-        else:
-            urls = self.discover(query, parsed, category)
+    def _search(self, query: str, parsed: ParsedQuery, category: str | None, more: bool) -> list[Product]:
+        urls = self.discover(query, parsed, category, max_candidates=MORE_CANDIDATES if more else MAX_CANDIDATES)
         if not urls:
             return []
 
@@ -249,9 +306,4 @@ class LiveSearcher:
         with ThreadPoolExecutor(max_workers=min(12, len(urls))) as pool:
             fetched = [p for p in pool.map(fetch_one, urls) if p is not None]
 
-        products = _merge_same_products(fetched)
-        if products:
-            self._cache[key] = (time.monotonic(), products)
-            while len(self._cache) > CACHE_SIZE:
-                self._cache.popitem(last=False)
-        return products
+        return _merge_same_products(fetched)

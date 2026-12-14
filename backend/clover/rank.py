@@ -114,6 +114,7 @@ def rank(products: list[Product], catalog: "Catalog", weights: Weights) -> list[
             eco=eco,
             scores=Scores(price=round(price_s), rating=round(rating_s), eco=eco.score, overall=round(overall)),
             badges=[],
+            live=p.live,
         )
         scored.append((overall, b, result))
 

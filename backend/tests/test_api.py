@@ -109,3 +109,27 @@ def test_cors_headers_on_success_preflight_and_server_error(catalog_of):
     assert err.status_code == 500
     assert err.json() == {"detail": "Internal server error"}
     assert err.headers.get("access-control-allow-origin") == "*"
+
+
+def test_search_and_link_checks_are_rate_limited_per_client(client):
+    for _ in range(30):
+        assert client.get("/api/search", params={"q": "eyeliner"}).status_code == 200
+    blocked = client.get("/api/search", params={"q": "eyeliner"})
+    assert blocked.status_code == 429
+    assert int(blocked.headers["Retry-After"]) > 0
+    assert client.get("/api/suggest", params={"q": "eye"}).status_code == 200  # cheap calls aren't limited
+    for _ in range(10):
+        client.post("/api/check-link", json={"url": "https://example.com/item"})
+    assert client.post("/api/check-link", json={"url": "https://example.com/item"}).status_code == 429
+
+
+def test_web_app_is_served_from_the_same_origin(client):
+    page = client.get("/")
+    assert page.status_code == 200 and "<html" in page.text.lower()
+    assert client.get("/api/health").json()["status"] == "ok"
+
+
+def test_can_load_more_only_when_a_live_search_can_add_more(client):
+    assert client.get("/api/search", params={"q": "eyeliner"}).json()["can_load_more"] is True
+    assert client.get("/api/search", params={"q": "eyeliner", "more": "true"}).json()["can_load_more"] is False
+    assert client.get("/api/search", params={"q": "the"}).json()["can_load_more"] is False

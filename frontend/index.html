@@ -894,11 +894,13 @@
   .eco-pill.verified { background: #e9f5ee; color: #165b33; }
   .eco-pill.partly_verified { background: #eff4e0; color: #475e15; }
   .eco-pill.unverified_claims { background: #fff4de; color: #8c5300; }
+  .eco-pill.not_checked { background: #eef2f7; color: #45556c; }
   .eco-pill.misleading { background: #fdecea; color: #9c2b20; }
   .eco-pill.no_claims { background: var(--bg); color: var(--fg-muted); }
   html[data-theme="dark"] .eco-pill.verified { background: rgba(74, 210, 128, 0.14); color: #6de29a; }
   html[data-theme="dark"] .eco-pill.partly_verified { background: rgba(176, 222, 82, 0.14); color: #bce66d; }
   html[data-theme="dark"] .eco-pill.unverified_claims { background: rgba(255, 184, 77, 0.15); color: #ffc875; }
+  html[data-theme="dark"] .eco-pill.not_checked { background: rgba(148, 170, 200, 0.14); color: #b4c3d8; }
   html[data-theme="dark"] .eco-pill.misleading { background: rgba(255, 107, 96, 0.15); color: #ff8e85; }
 
   /* Hover-reveal drawer for "Why this score" & "All stores" */
@@ -1341,7 +1343,19 @@ try {
 
 <script>
 const $ = (id) => document.getElementById(id);
-const apiBase = () => ($("api")?.dataset.url || "http://localhost:8000").replace(/\/$/, "");
+// Same origin when the backend serves this page; the local dev server otherwise (file:// or another port).
+const DEFAULT_API = location.protocol.startsWith("http") &&
+  (!["localhost", "127.0.0.1"].includes(location.hostname) || location.port === "8000")
+  ? location.origin
+  : "http://localhost:8000";
+(() => {
+  const btn = $("api");
+  if (!btn) return;
+  btn.dataset.url = DEFAULT_API;
+  btn.setAttribute("aria-label", `Click to copy API URL ${DEFAULT_API}`);
+  btn.querySelector(".api-default").textContent = DEFAULT_API;
+})();
+const apiBase = () => ($("api")?.dataset.url || DEFAULT_API).replace(/\/$/, "");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const rupees = (n) => "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 });
 const safeUrl = (u) => (/^https?:\/\//i.test(u) ? u : "#");
@@ -1584,7 +1598,7 @@ function drawResults() {
     ? `<p class="banner">No products match the selected filter pills. Clear a filter to see all ${products.length} products.</p>`
     : "";
   const listHtml = remaining.length ? `<div class="results-list">${remaining.map(card).join("")}</div>` : "";
-  const canLoadMore = isSearch && !moreLoaded && products.length > 0;
+  const canLoadMore = isSearch && !moreLoaded && products.length > 0 && data.can_load_more !== false;
   const moreHtml = canLoadMore
     ? `<div class="load-more-wrap"><button type="button" class="btn-secondary" id="load-more-btn">Show more products</button></div>`
     : "";
@@ -1642,7 +1656,7 @@ async function call(path, options, loadingTitle, loadingSubtitle) {
     const res = await fetch(apiBase() + path, options);
     const data = await res.json();
     if (reqId !== activeReq) return null;
-    if (!res.ok) throw new Error(JSON.stringify(data.detail));
+    if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail));
     return data;
   } catch (e) {
     if (reqId === activeReq) $("out").innerHTML = `<p class="error-msg">Error: ${esc(e.message)}</p>`;
