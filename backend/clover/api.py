@@ -29,7 +29,6 @@ from .models import (
 from .rank import in_context
 from .rulebook import load_rulebook
 from .search import run_search, suggest_queries
-from .twilio_whatsapp import TwilioConfig, twilio_router
 from .whatsapp import WhatsAppConfig, whatsapp_router
 
 log = logging.getLogger(__name__)
@@ -69,7 +68,6 @@ class RateLimiter:
 def create_app(
     catalog: Catalog | None = None,
     whatsapp: WhatsAppConfig | None = None,
-    twilio: TwilioConfig | None = None,
     links: LinkChecker | None = None,
     live: LiveSearcher | None = None,
     cache: TTLCache | None = None,
@@ -174,8 +172,6 @@ def create_app(
 
     if whatsapp:
         app.include_router(whatsapp_router(catalog, whatsapp, links=links, live=live))
-    if twilio:
-        app.include_router(twilio_router(catalog, twilio, links=links, live=live))
 
     # The web app, served from the same origin as the API (mounted last so /api/* routes win).
     if serve_frontend and FRONTEND_DIR.is_dir():

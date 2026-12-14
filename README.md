@@ -28,7 +28,7 @@ Behind a reverse proxy, start uvicorn with `--proxy-headers --forwarded-allow-ip
 
 ## WhatsApp bot (off)
 
-The backend includes an optional WhatsApp bot (Meta Cloud API or Twilio). It stays off unless its keys are set (see `backend/.env.example`), and it isn't part of the current demo.
+The backend includes an optional WhatsApp bot (Meta Cloud API). It stays off unless its keys are set (see `backend/.env.example`), and it isn't part of the current demo.
 
 ## Contributing
 
