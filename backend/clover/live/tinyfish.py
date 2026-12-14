@@ -30,7 +30,8 @@ def _product_url(url: str) -> tuple[str, str] | None:
         if m:
             if domain == "amazon.in":
                 return domain, f"https://www.amazon.in/dp/{m.group(1)}"
-            return domain, m.group(0)
+            # Search results may drop "www."; Nykaa then answers 404 and Flipkart an empty page.
+            return domain, re.sub(r"^https://(?:www\.)?", "https://www.", m.group(0))
     return None
 
 

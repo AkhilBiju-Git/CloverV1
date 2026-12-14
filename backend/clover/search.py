@@ -318,6 +318,9 @@ def run_search(
             message = 'Tell us what you\'re shopping for, e.g. "organic shampoo".'
         elif filtered:
             message = "No matching products in that price or rating range right now. Try widening it."
+        elif live is not None and not effective_parsed.product_types:
+            areas = ", ".join(c.label.lower() for c in catalog.rulebook.categories.values())
+            message = f'We couldn\'t find that. Clover compares {areas}: try "bamboo toothbrush" or "5 star ac".'
         elif live is not None:
             message = "No matching products found in our snapshot or live stores right now."
         else:

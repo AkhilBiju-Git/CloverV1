@@ -15,7 +15,7 @@ from .catalog import Catalog, canonical_url
 from .live.storepage import FetchError, Page, PageDetails, fetch_page, read_details, read_offer
 from .models import CertClaim, LinkCheckResponse, Listing, Product, Quantity, Weights
 from .rank import in_context
-from .rulebook import load_live_stores
+from .rulebook import Rulebook, load_live_stores, normalize
 from .search import parse_query
 
 if TYPE_CHECKING:
@@ -122,6 +122,35 @@ def match_peer_quantity(
     return Quantity(value=value, unit=unit) if peer_units == {_UNIT_FAMILY[unit]} else None
 
 
+# Store titles put the product first and pad the rest ("Refrigerator with Digital Inverter | 5 Star"), so the type is
+# read from the first part only: "Laptop Backpack with Bottle Holder" is not a water bottle.
+_TITLE_BREAK = re.compile(r"\s+(?:with|for)\s+|\s*[|,(\[]\s*|\s+[-\u2013\u2014]\s+", re.IGNORECASE)
+# A type word followed by one of these names something for that product, not the product ("Refrigerator Storage Box").
+_ACCESSORY_WORDS = frozenset(
+    "storage container crisper organizer organiser shelf stand cover holder rack tray basket bottle bag backpack "
+    "case pouch mat sharpener regulator remote stabilizer stabiliser trolley".split()
+)
+
+
+def _main_part(name: str) -> str:
+    parts = [p for p in _TITLE_BREAK.split(name) if p and p.strip()]
+    head = parts[0] if parts else name
+    for extra in parts[1:]:  # "Godrej, 380 L Refrigerator": a brand alone is not the product
+        if len(head.split()) >= 3:
+            break
+        head = f"{head} {extra}"
+    return head
+
+
+def _is_accessory(head: str, rb: Rulebook, category: str, product_type: str) -> bool:
+    text = normalize(head)
+    for pattern in rb.categories[category].product_types[product_type]:
+        for m in pattern.finditer(text):
+            if _ACCESSORY_WORDS.intersection(text[m.end():].split()[:2]):
+                return True
+    return False
+
+
 def build_live_product(
     page: Page,
     catalog: Catalog,
@@ -135,7 +164,8 @@ def build_live_product(
     if details is None or not offer.price:
         return None, NO_PRODUCT
     rb = catalog.rulebook
-    types = parse_query(details.name, rb, category_filter).product_types
+    head = _main_part(details.name)
+    types = parse_query(head, rb, category_filter).product_types
     if not types:
         return None, f'We found "{details.name}", but we don\'t compare that kind of product yet.'
     if allowed_types:
@@ -145,6 +175,8 @@ def build_live_product(
         category, product_type = matching[0]
     else:
         category, product_type = types[0]
+    if _is_accessory(head, rb, category, product_type):
+        return None, f'"{details.name}" looks like an accessory, not a {product_type.replace("_", " ")} we compare.'
     store = live_store(page.url) or fallback_store
     if store is None:
         return None, NOT_SUPPORTED

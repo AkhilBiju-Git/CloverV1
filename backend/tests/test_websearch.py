@@ -183,3 +183,10 @@ def test_link_check_adds_the_same_product_from_other_stores(catalog_of):
     assert result.source == "live"
     assert [o.store for o in result.product.offers] == ["flipkart", "nykaa"]
     assert result.product.live and result.product.eco.verdict in ("not_checked", "no_claims")
+
+
+def test_off_topic_search_says_what_clover_covers(catalog_of):
+    catalog = catalog_of(*eyeliners())
+    res = run_search(catalog, "iphone", None, Weights(), 10, live=LiveSearcher.offline(catalog))
+    assert not res.results
+    assert "Clover compares" in res.message and "appliances" in res.message

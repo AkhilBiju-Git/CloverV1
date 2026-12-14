@@ -4,9 +4,11 @@ import httpx2
 import pytest
 from factories import eyeliners, offline
 
-from clover.linkcheck import LIVE_NOTE, NOT_SUPPORTED, UNREACHABLE, LinkChecker, live_store
+from clover.linkcheck import LIVE_NOTE, NOT_SUPPORTED, UNREACHABLE, LinkChecker, _is_accessory, _main_part, live_store
 from clover.live.storepage import FetchError, Page, fetch_page
 from clover.models import Weights
+from clover.rulebook import load_rulebook
+from clover.search import parse_query
 
 LIVE_URL = "https://www.flipkart.com/brightlash-liner/p/itmlive0001?pid=LIVE1"
 
@@ -116,3 +118,22 @@ def test_live_page_naming_a_certification_gets_half_credit(catalog):
     assert not any(c.verified for c in eco.certifications)
     assert eco.verdict == "not_checked"
     assert eco.score == 40 + 20 + 5  # COSMOS 40 and Leaping Bunny 20 at half, the second at its diminished weight
+
+
+@pytest.mark.parametrize(
+    "name, wanted, kept",
+    [
+        ("Samsung 189 L 5 Star Refrigerator with Digital Inverter, Single Door", "refrigerator", True),
+        ("Godrej, 380 L Frost Free Double Door Refrigerator", "refrigerator", True),
+        ("Kuber Industries Small Refrigerator Storage Crisper Container", "refrigerator", False),
+        ("Swiss Military 15.4 Laptop with Organizer and Bottle Holder, 15L Backpack", "water_bottle", False),
+        ("Natural Bath Loofah, Body Sponge, Scrubber for Men & Women", "scrubber", False),
+        ("Bamboo Toothbrush (Pack of 4) - Charcoal bristles", "toothbrush", True),
+        ("Bamboo Toothbrush Holder - Wall Mounted", "toothbrush", False),
+    ],
+)
+def test_live_type_comes_from_the_main_part_of_the_title(name, wanted, kept):
+    rb = load_rulebook()
+    head = _main_part(name)
+    types = [t for t in parse_query(head, rb).product_types if t[1] == wanted]
+    assert (bool(types) and not _is_accessory(head, rb, *types[0])) is kept
