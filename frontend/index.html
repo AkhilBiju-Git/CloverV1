@@ -1143,14 +1143,50 @@
   @media (max-width: 720px) {
     .container, .header-inner { padding-left: var(--space-7); padding-right: var(--space-7); }
     .search-panel, .card { padding: var(--space-7); border-radius: var(--radius-2xs); }
-    .card-main { flex-direction: column; align-items: flex-start; }
-    .card-grid { width: 100%; grid-template-columns: 1fr; grid-template-rows: auto; }
+    /* Phone product cards: small image beside the text, two-line titles, tight rows. */
+    .card-main { align-items: flex-start; gap: var(--space-6); }
+    .card .thumb { width: 76px; height: 76px; border-radius: 14px; }
+    .card-grid { width: 100%; grid-template-columns: 1fr; grid-template-rows: auto; row-gap: var(--space-2); }
+    .card .title-link {
+      font-size: 17px;
+      line-height: 22px;
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+    .card .price-main { font-size: 20px; line-height: 26px; }
+    .card .badges { min-height: 0; flex-wrap: wrap; }
+    .card .badges:empty { display: none; }
     .price-wrap, .store-at, .eco-pill { justify-self: start; }
+    .card .eco-pill { margin-top: var(--space-3); }
     .hover-columns { grid-template-columns: 1fr; }
     .btn-primary { width: 100%; }
   }
+  /* Touch screens can't hover: "Why this score" opens with a tap instead of showing on every card. */
+  .why-toggle { display: none; }
   @media (hover: none) {
-    .hover-panel { grid-template-rows: 1fr; opacity: 1; }
+    .why-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      margin-top: var(--space-6);
+      padding: 0;
+      border: 0;
+      background: none;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--fg-muted);
+      cursor: pointer;
+    }
+    .why-toggle::after { content: "▾"; transition: transform 0.25s ease-out; }
+    .why-toggle[aria-expanded="true"]::after { transform: rotate(180deg); }
+    .card:hover .hover-panel, .card:focus-within .hover-panel,
+    .spotlight-card:hover .hover-panel, .spotlight-card:focus-within .hover-panel { grid-template-rows: 0fr; opacity: 0; }
+    .card.open .hover-panel, .spotlight-card.open .hover-panel { grid-template-rows: 1fr; opacity: 1; }
+    .spotlight-card.open .hover-panel { pointer-events: auto; padding-bottom: var(--space-8); }
+    .card:hover { transform: none; box-shadow: none; }
   }
 
   @keyframes introjspulse {
@@ -1555,7 +1591,8 @@ function hoverPanelHtml(p) {
   const offers = p.offers.map((x) =>
     `<li><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener noreferrer">${esc(x.store_name)}</a>: ${rupees(x.price)}${x.unit_label && x.unit_price ? ` (${rupees(x.unit_price)} ${esc(x.unit_label)})` : ""}${x.in_stock ? "" : " (out of stock)"}</li>`
   ).join("");
-  return `<div class="hover-panel">
+  return `<button type="button" class="why-toggle" aria-expanded="false">Why this score</button>
+  <div class="hover-panel">
     <div class="hover-panel-inner">
       <div class="hover-columns">
         <div>
@@ -1951,6 +1988,13 @@ $("quick-chips").addEventListener("click", (e) => {
   $("q").value = chip.dataset.q;
   hideSuggestions();
   search();
+});
+
+$("out").addEventListener("click", (e) => {
+  const toggle = e.target.closest(".why-toggle");
+  if (!toggle) return;
+  const open = toggle.closest(".card, .spotlight-card").classList.toggle("open");
+  toggle.setAttribute("aria-expanded", String(open));
 });
 
 $("search").addEventListener("submit", (e) => { e.preventDefault(); hideSuggestions(); search(); });
