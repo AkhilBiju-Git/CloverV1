@@ -30,7 +30,7 @@ Sender = Callable[[str, str], None]  # (recipient's WhatsApp id, message text)
 HELP_TEXT = (
     "Hi! I'm Clover 🍀 I compare prices across Indian stores and check eco claims against real certifications.\n\n"
     "• Send what you're shopping for, e.g. *organic shampoo* or *5 star ac*\n"
-    "• Or paste a product link from Nykaa, Flipkart or Myntra to check its claims"
+    "• Or paste a product link from Amazon, Flipkart, Nykaa or an eco brand store to check its claims"
 )
 NOT_TEXT = "I can only read text for now. Send what you're shopping for, or paste a product link."
 TRY_SEARCH = "Meanwhile, send what you're shopping for, e.g. *organic shampoo*."
