@@ -199,6 +199,7 @@ def suggest_queries(catalog: Catalog, q: str, limit: int = 8) -> list[str]:
                 out.append(item)
         return out[:limit]
 
+    words = [w for w in text.split() if len(w) >= 2]
     scored: list[tuple[int, float, int, str]] = []
     for cand in pool:
         nc = normalize(cand)
@@ -208,12 +209,25 @@ def suggest_queries(catalog: Catalog, q: str, limit: int = 8) -> list[str]:
             scored.append((1, 95.0, len(cand), cand))
         elif text in nc:
             scored.append((2, 90.0, len(cand), cand))
-        elif len(text) >= 3:
+        elif len(words) > 1 and all(any(cw.startswith(w) or fuzz.ratio(w, cw) >= 80 for cw in nc.split()) for w in words):
+            scored.append((3, 85.0, len(cand), cand))  # every word typed appears, in any order: "bamboo toothbrush"
+        elif len(text) >= 3 and len(nc) >= 0.6 * len(text):  # a short word inside a long query ("bra" in "toothbrush") isn't a match
             ratio = fuzz.WRatio(text, nc)
             if ratio >= 72:
-                scored.append((3, ratio, len(cand), cand))
+                scored.append((4, ratio, len(cand), cand))
+
+    # A query naming a product type ("bamboo toothbrush") only gets fuzzy suggestions of that same type,
+    # and the query itself leads when nothing starts with it (live search covers it even if the snapshot doesn't).
+    wanted = {t for _, t in parse_query(q, rb).product_types}
+    if wanted:
+        scored = [item for item in scored if item[0] < 4 or {t for _, t in parse_query(item[3], rb).product_types} & wanted]
+        if not any(item[0] == 0 for item in scored):
+            scored.append((-1, 100.0, 0, q.strip()))
 
     scored.sort(key=lambda item: (item[0], -item[1], item[2]))
+    strong = [item for item in scored if item[0] < 4]
+    if len(strong) >= 3:  # loose fuzzy matches only fill in when real matches are scarce
+        scored = strong
     return [item[3] for item in scored[:limit]]
 
 

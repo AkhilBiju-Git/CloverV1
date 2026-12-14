@@ -1861,8 +1861,11 @@ async function checkLink(explicitUrl) {
 let suggestTimer = null;
 let suggestItems = [];
 let activeSuggest = -1;
+let suggestSeq = 0; // bumped on hide, so a reply that arrives after a search starts can't reopen the list
 
 function hideSuggestions() {
+  clearTimeout(suggestTimer);
+  suggestSeq++;
   $("suggestions").classList.remove("open");
   $("suggestions").innerHTML = "";
   suggestItems = [];
@@ -1895,13 +1898,14 @@ function pickSuggestion(idx) {
 }
 
 async function fetchSuggestions(query) {
+  const seq = ++suggestSeq;
   try {
     const params = new URLSearchParams({ q: query, limit: 8 });
     await apiReady;
     const res = await fetch(apiBase() + `/api/suggest?${params}`);
     if (!res.ok) return;
     const data = await res.json();
-    if ($("q").value === query) showSuggestions(data.suggestions || [], query);
+    if (seq === suggestSeq && $("q").value === query) showSuggestions(data.suggestions || [], query);
   } catch {
     hideSuggestions();
   }

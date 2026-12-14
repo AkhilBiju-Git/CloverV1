@@ -50,6 +50,13 @@ def test_suggest_queries_supports_prefixes_and_typos(catalog_of):
     assert "organic eyeliner" in suggest_queries(catalog, "organic eye")
 
 
+def test_suggestions_stay_on_the_product_typed(catalog_of):
+    catalog = catalog_of(*eyeliners())
+    got = suggest_queries(catalog, "bamboo toothbrush")
+    assert got[0] == "bamboo toothbrush"
+    assert "bra" not in got  # "bra" sits inside "toothbrush" but isn't what was asked
+
+
 @pytest.mark.parametrize("q, expected", [
     ("kajal under 300", ("kajal", None, 300.0, None)),
     ("kajal under ₹300", ("kajal", None, 300.0, None)),
