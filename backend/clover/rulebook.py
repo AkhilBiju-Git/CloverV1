@@ -22,6 +22,14 @@ def phrase_pattern(phrase: str) -> re.Pattern[str]:
     return re.compile(r"(?<!\w)" + re.escape(normalize(phrase)) + r"(?!\w)")
 
 
+def _claim_pattern(phrase: str, not_before: tuple[str, ...] | list[str] = ()) -> re.Pattern[str]:
+    """phrase_pattern, except where the next word shows it describes the product, not a claim ("natural bamboo")."""
+    if not not_before:
+        return phrase_pattern(phrase)
+    skip = "|".join(re.escape(normalize(w)) for w in not_before)
+    return re.compile(r"(?<!\w)" + re.escape(normalize(phrase)) + rf"(?!\w)(?! (?:{skip})(?!\w))")
+
+
 def _label_pattern(phrase: str) -> re.Pattern[str]:
     """Like phrase_pattern, but "5 star" must not match inside a review score like "4.5 star"."""
     return re.compile(r"(?<![\w.])" + re.escape(normalize(phrase)) + r"(?!\w)")
@@ -173,7 +181,7 @@ def load_rulebook(root: Path = RULEBOOK_DIR) -> Rulebook:
             penalty=float(t["penalty"]),
             why=t["why"],
             phrases=tuple(t["phrases"]),
-            patterns=tuple(phrase_pattern(p) for p in t["phrases"]),
+            patterns=tuple(_claim_pattern(p, t.get("not_before", ())) for p in t["phrases"]),
         )
 
     certs: dict[str, Certification] = {}

@@ -109,16 +109,20 @@ def audit(product: Product, rb: Rulebook) -> EcoAssessment:
             ))
         else:
             unbacked = True
-            penalties += tag.penalty
+            # A live page hasn't been checked against the issuers yet: its unproven claims are shown but don't cost
+            # points until they are, just as certifications it names only count half until then.
+            penalty = 0.0 if product.live else tag.penalty
+            penalties += penalty
             options = [c.name for c in rb.certs_backing(tag_id, category)][:3]
             look_for = f" Look for: {_join(options, 'or')}." if options else ""
+            pending = " Not counted in the score until we check this listing." if product.live else ""
             if tag.kind == "vague":
                 title, said = f"Vague claim: {quoted}", ""
             else:  # name the claim type: one excerpt can hold several (e.g. "organic, all-natural")
                 title, said = f'No certification backs the "{tag.label}" claim', f"Listing says {quoted}. "
             findings.append(Finding(
-                kind="warning", title=title, detail=f"{said}{tag.why}{look_for}",
-                points=-tag.penalty, source=rb.claims_source,
+                kind="warning", title=title, detail=f"{said}{tag.why}{look_for}{pending}",
+                points=-penalty, source=rb.claims_source,
             ))
 
     applied_penalty = min(penalties, rb.max_penalty)

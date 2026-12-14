@@ -106,3 +106,22 @@ def test_certification_named_on_live_page_earns_half_and_backs_claims(rulebook):
     assert eco.verdict == "not_checked"
     assert any(f.kind == "info" and f.title == "Mentions COSMOS Organic" for f in eco.findings)
     assert not any(f.kind == "warning" for f in eco.findings)
+
+
+def test_live_unproven_claims_are_shown_but_not_scored_until_checked(rulebook):
+    live = make_product("live", claims=["Eco-friendly and biodegradable bamboo"], live=True)
+    eco = audit(live, rulebook)
+    assert eco.score == rulebook.baseline and eco.verdict == "not_checked"
+    warnings = [f for f in eco.findings if f.kind == "warning"]
+    assert warnings and all(f.points == 0 and "Not counted" in f.detail for f in warnings)
+
+
+def test_live_impossible_claim_still_costs_points(rulebook):
+    live = make_product("live", claims=["100% chemical free"], live=True)
+    eco = audit(live, rulebook)
+    assert eco.verdict == "misleading" and eco.score < rulebook.baseline
+
+
+def test_natural_material_is_not_a_claim(rulebook):
+    assert rulebook.match_claim("Crafted with a natural bamboo handle") == []
+    assert [t.id for t in rulebook.match_claim("100% natural ingredients")] == ["natural"]

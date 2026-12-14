@@ -14,6 +14,7 @@ PRIOR_RATING = 3.5
 PRIOR_REVIEWS = 25
 
 FLAGGED_VERDICTS = ("misleading", "unverified_claims")
+VERIFIED_VERDICTS = ("verified", "partly_verified")
 
 # Price score drops this many points each time the price doubles over the cheapest (32x pricier scores 0).
 # A log scale keeps one very cheap outlier from flattening every other score to near zero.
@@ -126,19 +127,17 @@ def rank(products: list[Product], catalog: "Catalog", weights: Weights) -> list[
         (r for r in results if r.eco.verdict not in FLAGGED_VERDICTS and r.best_offer.in_stock), None
     )
     lowest = min(scored, key=lambda t: t[1])[2]
-    top_eco_score = max(r.eco.score for r in results)
-    top_eco = next(r for r in results if r.eco.score == top_eco_score)
-    eco_varies = top_eco_score > min(r.eco.score for r in results)
-    # Only a product with certification evidence (above the no-claims baseline) is "Top Eco"; a product that
-    # merely says nothing must not win it because its rivals' unproven claims cost them points.
-    has_evidence = top_eco_score > catalog.rulebook.baseline
+    # "Top Eco" needs a certification we confirmed in the issuer's registry. Not a product that merely makes no
+    # claims, and not a live page that only names a certification we haven't checked yet.
+    proven = [r for r in results if r.eco.verdict in VERIFIED_VERDICTS]
+    top_eco = max(proven, key=lambda r: r.eco.score, default=None)
 
     for r in results:
         if r is best_pick:
             r.badges.append("best_pick")
         if len(results) > 1 and r is lowest:
             r.badges.append("lowest_price")
-        if eco_varies and has_evidence and r is top_eco:
+        if r is top_eco and len(results) > 1:
             r.badges.append("top_eco")
         if r.eco.verdict in FLAGGED_VERDICTS:
             r.badges.append("flagged")
