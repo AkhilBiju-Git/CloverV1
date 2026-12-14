@@ -46,6 +46,7 @@ class Product(BaseModel):
     claims: list[str] = Field(default_factory=list, description="Marketing claims as written on the listing")
     certifications: list[CertClaim] = Field(default_factory=list)
     listings: list[Listing] = Field(min_length=1)
+    live: bool = Field(default=False, description="Read from a store page just now, not curated and checked by us")
 
 
 DatasetKind = Literal["fixture", "snapshot"]
@@ -110,7 +111,7 @@ class CertificationResult(BaseModel):
     verify_url: str | None
 
 
-Verdict = Literal["verified", "partly_verified", "unverified_claims", "misleading", "no_claims"]
+Verdict = Literal["verified", "partly_verified", "unverified_claims", "not_checked", "misleading", "no_claims"]
 
 
 class ScoreBreakdown(BaseModel):
@@ -140,7 +141,7 @@ class Scores(BaseModel):
     overall: int
 
 
-Badge = Literal["best_pick", "lowest_price", "top_eco", "flagged"]
+Badge = Literal["best_pick", "best_value", "lowest_price", "top_eco", "flagged"]
 
 
 class ProductResult(BaseModel):
@@ -157,6 +158,7 @@ class ProductResult(BaseModel):
     eco: EcoAssessment
     scores: Scores
     badges: list[Badge]
+    live: bool = False
 
 
 class DatasetInfo(BaseModel):
@@ -175,6 +177,7 @@ class SearchResponse(BaseModel):
     total_results: int = 0
     message: str | None
     did_you_mean: str | None = None
+    can_load_more: bool = False
     dataset: DatasetInfo
 
 

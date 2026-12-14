@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from clover.api import create_app
 from clover.linkcheck import UNREACHABLE, LinkChecker
-from clover.whatsapp import HELP_TEXT, NOT_TEXT, TRY_SEARCH, WhatsAppConfig, whatsapp_router
+from clover.whatsapp import HELP_TEXT, NOT_TEXT, TRY_SEARCH, WhatsAppConfig, _short_name, whatsapp_router
 
 CONFIG = WhatsAppConfig(
     verify_token="verify-me", app_secret="app-secret", access_token="token", phone_number_id="1234",
@@ -55,7 +55,7 @@ def bot(catalog_of):
     """A test client plus the list of (recipient, text) replies the bot sent."""
     catalog = catalog_of(*eyeliners())
     links = LinkChecker(catalog, fetch=offline)
-    app = create_app(catalog, links=links)
+    app = create_app(catalog, links=links, serve_frontend=False)  # the bot router is added below
     sent: list[tuple[str, str]] = []
     app.include_router(whatsapp_router(catalog, CONFIG, send=lambda to, body: sent.append((to, body)), links=links))
     return TestClient(app), sent
@@ -146,3 +146,11 @@ def test_config_from_env(monkeypatch):
     monkeypatch.setenv("WHATSAPP_VERIFY_TOKEN", "v")
     with pytest.raises(RuntimeError, match="WHATSAPP_APP_SECRET"):
         WhatsAppConfig.from_env()
+
+
+def test_long_store_titles_are_shortened_for_chat():
+    assert _short_name("MILTON Aqua 500 Stainless Steel Water Bottle 485 ml | Leak-Proof | Rust Proof") == (
+        "MILTON Aqua 500 Stainless Steel Water Bottle 485 ml"
+    )
+    assert _short_name("Plum, Hello Aloe") == "Plum, Hello Aloe"  # a short first part isn't enough on its own
+    assert len(_short_name("word " * 40)) <= 71

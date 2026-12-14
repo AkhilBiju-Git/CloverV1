@@ -14,6 +14,7 @@ PRIOR_RATING = 3.5
 PRIOR_REVIEWS = 25
 
 FLAGGED_VERDICTS = ("misleading", "unverified_claims")
+VERIFIED_VERDICTS = ("verified", "partly_verified")
 
 # Price score drops this many points each time the price doubles over the cheapest (32x pricier scores 0).
 # A log scale keeps one very cheap outlier from flattening every other score to near zero.
@@ -53,14 +54,25 @@ def rating_score(summary: RatingSummary) -> float:
     return max(0.0, min(100.0, (adjusted - 1) / 4 * 100))
 
 
-def _offer(listing: Listing, quantity: Quantity | None, store_names: dict[str, str]) -> Offer:
+# Listings on a brand's own website use this store id; they're shown under the brand's name, not "Brand store".
+BRAND_SITE = "brand_site"
+
+
+def store_display_name(store: str, brand: str, store_names: dict[str, str]) -> str:
+    if store == BRAND_SITE and brand:
+        return brand
+    return store_names.get(store, store)
+
+
+def _offer(listing: Listing, product: Product, store_names: dict[str, str]) -> Offer:
+    quantity = product.quantity
     per_unit = unit_price(listing.price, quantity)
     discount = None
     if listing.mrp and listing.mrp > listing.price:
         discount = round((listing.mrp - listing.price) / listing.mrp * 100)
     return Offer(
         store=listing.store,
-        store_name=store_names.get(listing.store, listing.store),
+        store_name=store_display_name(listing.store, product.brand, store_names),
         url=listing.url,
         price=listing.price,
         mrp=listing.mrp,
@@ -82,7 +94,7 @@ def rank(products: list[Product], catalog: "Catalog", weights: Weights) -> list[
     for p in products:
         # In-stock offers first, then cheapest; the first offer is the best offer.
         offers = sorted(
-            (_offer(l, p.quantity, store_names) for l in p.listings),
+            (_offer(l, p, store_names) for l in p.listings),
             key=lambda o: (not o.in_stock, o.price),
         )
         rows.append((p, offers, rating_summary(p.listings)))
@@ -114,36 +126,46 @@ def rank(products: list[Product], catalog: "Catalog", weights: Weights) -> list[
             eco=eco,
             scores=Scores(price=round(price_s), rating=round(rating_s), eco=eco.score, overall=round(overall)),
             badges=[],
+            live=p.live,
         )
         scored.append((overall, b, result))
 
     scored.sort(key=lambda t: (-t[0], t[1]))
     results = [r for _, _, r in scored]
 
-    # Clover only recommends products whose claims hold up and that can be bought now; there may be none.
+    # "Best pick" is Clover's recommendation, so it must be green: a certification confirmed with its issuer,
+    # and buyable now. When no product qualifies, the best unflagged buyable product is only "Best value".
     best_pick = next(
+        (r for r in results if r.eco.verdict in VERIFIED_VERDICTS and r.best_offer.in_stock), None
+    )
+    best_value = None if best_pick else next(
         (r for r in results if r.eco.verdict not in FLAGGED_VERDICTS and r.best_offer.in_stock), None
     )
     lowest = min(scored, key=lambda t: t[1])[2]
-    top_eco_score = max(r.eco.score for r in results)
-    top_eco = next(r for r in results if r.eco.score == top_eco_score)
-    eco_varies = top_eco_score > min(r.eco.score for r in results)
+    # "Top Eco" needs a certification we confirmed in the issuer's registry. Not a product that merely makes no
+    # claims, and not a live page that only names a certification we haven't checked yet.
+    proven = [r for r in results if r.eco.verdict in VERIFIED_VERDICTS]
+    top_eco = max(proven, key=lambda r: r.eco.score, default=None)
 
     for r in results:
         if r is best_pick:
             r.badges.append("best_pick")
+        if r is best_value:
+            r.badges.append("best_value")
         if len(results) > 1 and r is lowest:
             r.badges.append("lowest_price")
-        if eco_varies and r is top_eco:
+        if r is top_eco and len(results) > 1:
             r.badges.append("top_eco")
         if r.eco.verdict in FLAGGED_VERDICTS:
             r.badges.append("flagged")
     return results
 
 
-def in_context(catalog: "Catalog", product: Product, weights: Weights) -> tuple[ProductResult, list[ProductResult]]:
-    """Score a product against others of the same type; return it plus the top 3 alternatives."""
-    peers = catalog.peers(product)
+def in_context(
+    catalog: "Catalog", product: Product, weights: Weights, extra: list[Product] = ()
+) -> tuple[ProductResult, list[ProductResult]]:
+    """Score a product against others of the same type (plus `extra`, e.g. live finds); return it and the top 3."""
+    peers = catalog.peers(product) + [p for p in extra if p.id != product.id]
     if product.id not in catalog.products:  # a live product, read from a store page just now
         peers.append(product)
     ranked = rank(peers, catalog, weights)

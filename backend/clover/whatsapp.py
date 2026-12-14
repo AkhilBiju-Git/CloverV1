@@ -30,7 +30,7 @@ Sender = Callable[[str, str], None]  # (recipient's WhatsApp id, message text)
 HELP_TEXT = (
     "Hi! I'm Clover 🍀 I compare prices across Indian stores and check eco claims against real certifications.\n\n"
     "• Send what you're shopping for, e.g. *organic shampoo* or *5 star ac*\n"
-    "• Or paste a product link from Nykaa, Flipkart or Myntra to check its claims"
+    "• Or paste a product link from Amazon, Flipkart, Nykaa or an eco brand store to check its claims"
 )
 NOT_TEXT = "I can only read text for now. Send what you're shopping for, or paste a product link."
 TRY_SEARCH = "Meanwhile, send what you're shopping for, e.g. *organic shampoo*."
@@ -127,9 +127,20 @@ def _headline(r: ProductResult) -> str:
     pick = " ⭐ Best pick" if "best_pick" in r.badges else ""
     stock = "" if o.in_stock else " (out of stock)"
     return (
-        f"*{r.name}*{pick}\n"
+        f"*{_short_name(r.name)}*{pick}\n"
         f"₹{o.price:,.0f} at {o.store_name}{stock} · Eco {r.eco.score}/100, {r.eco.verdict_label}"
     )
+
+
+def _short_name(name: str, limit: int = 70) -> str:
+    """Store titles run long ("MILTON Aqua 500 ... | Leak-Proof | Rust Proof | ..."): keep the part before the
+    first "|" or "," once it says enough, and cut at a word near the limit."""
+    head = re.split(r"\s*[|,]\s*", name, maxsplit=1)[0]
+    if len(head) >= 25:
+        name = head
+    if len(name) <= limit:
+        return name
+    return name[:limit].rsplit(" ", 1)[0].rstrip(" -–(") + "…"
 
 
 def _reason(r: ProductResult) -> Finding | None:

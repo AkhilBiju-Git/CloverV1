@@ -4,12 +4,14 @@
 # points:        how much a verified label adds to the Eco Score (before diminishing returns).
 # substantiates: claim tags (claims.yaml) this label proves.
 # verify_url:    where we check a product/brand actually holds the label.
+# aliases:       other ways store pages write the label's name (used to spot it on live pages).
 #
 # TODO(team): review points and India-specific entries (Ecomark, CIPET, BEE) before the demo.
 
 # --- Makeup & personal care -------------------------------------------------
 cosmos_organic:
   name: COSMOS Organic
+  aliases: [cosmos certified organic, ecocert cosmos organic]
   issuer: COSMOS-standard AISBL (audited by Ecocert, Soil Association, ICEA and others)
   categories: [makeup, personal_care, home_cleaning]
   points: 40
@@ -28,6 +30,7 @@ cosmos_natural:
 
 usda_organic:
   name: USDA Organic
+  aliases: [usda certified organic]
   issuer: US Department of Agriculture, National Organic Program
   categories: [makeup, personal_care]
   points: 35
@@ -64,6 +67,7 @@ peta_bwb:
 
 vegan_society:
   name: Vegan Trademark
+  aliases: [vegan society certified, vegan society]
   issuer: The Vegan Society
   categories: [makeup, personal_care, home_cleaning, kitchen, clothing]
   points: 10
@@ -101,6 +105,7 @@ eu_ecolabel:
 
 nordic_swan:
   name: Nordic Swan Ecolabel
+  aliases: [nordic swan]
   issuer: Nordic Ecolabelling
   categories: [home_cleaning, personal_care, kitchen]
   points: 40
@@ -110,6 +115,7 @@ nordic_swan:
 
 safer_choice:
   name: EPA Safer Choice
+  aliases: [safer choice]
   issuer: US Environmental Protection Agency
   categories: [home_cleaning]
   points: 35
@@ -128,6 +134,7 @@ green_seal:
 
 ecomark:
   name: Ecomark
+  aliases: [eco mark]
   issuer: Government of India (MoEFCC Ecomark scheme)
   categories: [home_cleaning, personal_care, kitchen, clothing, appliances]
   points: 30
@@ -138,6 +145,7 @@ ecomark:
 # --- Kitchen ----------------------------------------------------------------
 fsc:
   name: FSC
+  aliases: [fsc certified, forest stewardship council]
   issuer: Forest Stewardship Council
   categories: [kitchen, home_cleaning, clothing]
   points: 30
@@ -147,6 +155,7 @@ fsc:
 
 bpi_compostable:
   name: BPI Compostable
+  aliases: [bpi certified]
   issuer: Biodegradable Products Institute
   categories: [kitchen, home_cleaning]
   points: 30
@@ -156,6 +165,7 @@ bpi_compostable:
 
 ok_compost:
   name: OK compost (HOME / INDUSTRIAL)
+  aliases: [ok compost]
   issuer: TÜV AUSTRIA
   categories: [kitchen, home_cleaning]
   points: 30
@@ -165,6 +175,7 @@ ok_compost:
 
 cipet_compostable:
   name: CIPET compostable certificate (IS/ISO 17088)
+  aliases: [cipet]
   issuer: CIPET, with CPCB registration for compostable plastics
   categories: [kitchen, home_cleaning]
   points: 25
@@ -174,6 +185,7 @@ cipet_compostable:
 
 cradle_to_cradle:
   name: Cradle to Cradle Certified
+  aliases: [cradle to cradle]
   issuer: Cradle to Cradle Products Innovation Institute
   categories: [makeup, personal_care, home_cleaning, kitchen, clothing, appliances]
   points: 40
@@ -184,6 +196,7 @@ cradle_to_cradle:
 # --- Clothing ---------------------------------------------------------------
 gots:
   name: GOTS
+  aliases: [global organic textile standard]
   issuer: Global Organic Textile Standard
   categories: [clothing, kitchen]
   points: 45
@@ -193,6 +206,7 @@ gots:
 
 oeko_tex_100:
   name: OEKO-TEX STANDARD 100
+  aliases: [oeko tex, oeko tex standard 100]
   issuer: OEKO-TEX Association
   categories: [clothing, kitchen]
   points: 15
@@ -202,6 +216,7 @@ oeko_tex_100:
 
 ocs:
   name: Organic Content Standard
+  aliases: [ocs certified]
   issuer: Textile Exchange
   categories: [clothing]
   points: 20
@@ -211,6 +226,7 @@ ocs:
 
 grs:
   name: Global Recycled Standard
+  aliases: [grs certified]
   issuer: Textile Exchange
   categories: [clothing, kitchen]
   points: 30
@@ -230,6 +246,7 @@ fairtrade:
 # --- Appliances -------------------------------------------------------------
 bee_5_star:
   name: BEE 5 Star
+  aliases: [5 star]
   issuer: Bureau of Energy Efficiency, Ministry of Power
   categories: [appliances]
   points: 40
@@ -239,6 +256,7 @@ bee_5_star:
 
 bee_4_star:
   name: BEE 4 Star
+  aliases: [4 star]
   issuer: Bureau of Energy Efficiency, Ministry of Power
   categories: [appliances]
   points: 28
@@ -248,6 +266,7 @@ bee_4_star:
 
 bee_3_star:
   name: BEE 3 Star
+  aliases: [3 star]
   issuer: Bureau of Energy Efficiency, Ministry of Power
   categories: [appliances]
   points: 15
@@ -257,6 +276,7 @@ bee_3_star:
 
 bee_2_star:
   name: BEE 2 Star
+  aliases: [2 star]
   issuer: Bureau of Energy Efficiency, Ministry of Power
   categories: [appliances]
   points: 5
@@ -266,6 +286,7 @@ bee_2_star:
 
 bee_1_star:
   name: BEE 1 Star
+  aliases: [1 star]
   issuer: Bureau of Energy Efficiency, Ministry of Power
   categories: [appliances]
   points: 0
