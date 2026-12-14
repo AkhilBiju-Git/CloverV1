@@ -125,3 +125,6 @@ def test_live_impossible_claim_still_costs_points(rulebook):
 def test_natural_material_is_not_a_claim(rulebook):
     assert rulebook.match_claim("Crafted with a natural bamboo handle") == []
     assert [t.id for t in rulebook.match_claim("100% natural ingredients")] == ["natural"]
+    assert rulebook.match_claim("maintains the natural moisture barrier") == []
+    assert rulebook.match_claim("no bathroom confusion, no plastic guilt") == []
+    assert [t.id for t in rulebook.match_claim("no plastic packaging")] == ["plastic_free"]

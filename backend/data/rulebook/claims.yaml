@@ -65,7 +65,7 @@ tags:
     label: Natural
     phrases: [natural, all natural, "100% natural", "99% natural", nature based, herbal, "100% herbal", plant based, plant powered, plant derived]
     # Not a claim when the next word names a material or a look: "natural bamboo handle", "Natural Glow".
-    not_before: [bamboo, wood, wooden, rubber, latex, coir, loofah, luffa, fibre, fibres, fiber, fibers, bristle, bristles, stone, jute, cork, clay, glow, look, finish, shine, colour, color, tone, radiance]
+    not_before: [bamboo, wood, wooden, rubber, latex, coir, loofah, luffa, fibre, fibres, fiber, fibers, bristle, bristles, stone, jute, cork, clay, glow, look, finish, shine, colour, color, tone, radiance, moisture, application, feel, texture]
     penalty: 6
     why: '"Natural", "herbal" or "plant-based" must be qualified and backed by a recognised standard or evidence.'
 
@@ -129,6 +129,8 @@ tags:
     kind: needs_proof
     label: Plastic-free
     phrases: [plastic free, zero plastic, no plastic]
+    # "no plastic guilt" is a mood, not a plastic-free claim.
+    not_before: [guilt]
     penalty: 6
     why: Plastic-free claims need evidence covering the product and its packaging.
 
