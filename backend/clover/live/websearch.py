@@ -147,9 +147,8 @@ def discover_product_urls(
         queries = [query] if has_eco_hint else [query, f"eco organic {query}"]
         tasks: list[Callable[[], list[str]]] = []
         key = tinyfish.api_key()
-        pages = 2 if per_store > 4 else 1
         with ThreadPoolExecutor(max_workers=len(queries)) as pool:
-            found = list(pool.map(lambda q: tinyfish.search_marketplaces(q, key, pages=pages), queries)) if key else []
+            found = list(pool.map(lambda q: tinyfish.search_marketplaces(q, key), queries)) if key else []
         if found and all(groups is not None for groups in found):
             for groups in found:  # TinyFish found marketplace links; no need to scrape their search pages
                 tasks.extend(lambda g=g, lim=per_store: g[:lim] for g in groups)

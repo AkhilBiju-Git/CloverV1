@@ -1,19 +1,15 @@
-"""TinyFish Search and Fetch (free tier): find marketplace product pages without scraping their search pages,
-and read a product page when the store blocks our direct request. Docs: https://docs.tinyfish.ai"""
+"""TinyFish Search (free tier) finds marketplace product pages without scraping their search pages, which block
+automated requests more often than product pages do. Docs: https://docs.tinyfish.ai
+(TinyFish Fetch was tried for blocked product pages, but its HTML drops the JSON-LD the store parser needs.)"""
 
 import os
 import re
-from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 
 import httpx2
 
-from .storepage import FetchError, Page, fetch_page
-
 SEARCH_URL = "https://api.search.tinyfish.ai"
-FETCH_URL = "https://api.fetch.tinyfish.ai"
 SEARCH_TIMEOUT = 8.0
-FETCH_TIMEOUT_MS = 15_000
-FETCH_CACHE_SECONDS = 6 * 60 * 60  # TinyFish may answer from its own cache if the copy is younger than this
 
 MARKETPLACE_DOMAINS = ("amazon.in", "flipkart.com", "nykaa.com")
 _PRODUCT_LINKS = {
@@ -38,70 +34,22 @@ def _product_url(url: str) -> tuple[str, str] | None:
     return None
 
 
-def search_marketplaces(query: str, key: str, *, pages: int = 1) -> list[list[str]] | None:
-    """Product URLs grouped by marketplace, or None when TinyFish is unavailable (caller falls back to scraping)."""
-    groups: dict[str, list[str]] = {d: [] for d in MARKETPLACE_DOMAINS}
-    with httpx2.Client(timeout=SEARCH_TIMEOUT, headers={"X-API-Key": key}) as client:
-        for page in range(pages):
-            try:
-                r = client.get(
-                    SEARCH_URL,
-                    params={
-                        "query": f"{query} buy online",
-                        "location": "IN",
-                        "language": "en",
-                        "include_domains": ",".join(MARKETPLACE_DOMAINS),
-                        "page": page,
-                    },
-                )
-                if r.status_code >= 400:
-                    return None if page == 0 else list(groups.values())
-                results = r.json().get("results") or []
-            except (httpx2.HTTPError, ValueError, AttributeError):
-                return None if page == 0 else list(groups.values())
-            for item in results:
-                found = _product_url(str(item.get("url") or ""))
-                if found and found[1] not in groups[found[0]]:
-                    groups[found[0]].append(found[1])
-    return list(groups.values())
-
-
-def fetch_via_tinyfish(url: str, key: str, timeout: float) -> Page:
-    """Read one page through TinyFish Fetch as HTML (it renders JavaScript pages when needed)."""
+def _search_store(client: httpx2.Client, query: str, domain: str) -> list[str] | None:
     try:
-        r = httpx2.post(
-            FETCH_URL,
-            headers={"X-API-Key": key},
-            json={
-                "urls": [url],
-                "format": "html",
-                "ttl": FETCH_CACHE_SECONDS,
-                "per_url_timeout_ms": int(min(timeout * 1000, FETCH_TIMEOUT_MS)),
-            },
-            timeout=timeout + 5,
-        )
-        data = r.json() if r.status_code < 400 else {}
-    except (httpx2.HTTPError, ValueError) as e:
-        raise FetchError(f"TinyFish: {type(e).__name__}") from e
-    for item in data.get("results") or []:
-        if isinstance(item.get("text"), str) and item["text"]:
-            return Page(url=item.get("final_url") or url, html=item["text"])
-    errors = data.get("errors") or [{}]
-    raise FetchError(f"TinyFish: {errors[0].get('error') or f'HTTP {r.status_code}'}")
+        r = client.get(SEARCH_URL, params={"query": query, "location": "IN", "language": "en", "include_domains": domain})
+        if r.status_code >= 400:
+            return None
+        results = r.json().get("results") or []
+    except (httpx2.HTTPError, ValueError, AttributeError):
+        return None
+    urls = (_product_url(str(item.get("url") or "")) for item in results)
+    return list(dict.fromkeys(found[1] for found in urls if found))
 
 
-def with_tinyfish_fallback(key: str, fetch: Callable[..., Page] = fetch_page) -> Callable[..., Page]:
-    """A fetch_page that retries blocked marketplace pages through TinyFish. Other stores are fetched directly only."""
-
-    def fetch_with_fallback(url: str, allowed: Callable[[str], bool] | None = None, timeout: float = 20, **kw) -> Page:
-        try:
-            return fetch(url, allowed=allowed, timeout=timeout, **kw)
-        except FetchError:
-            if _product_url(url) is None or (allowed and not allowed(url)):
-                raise
-        page = fetch_via_tinyfish(url, key, max(timeout, 12.0))
-        if allowed and not allowed(page.url):
-            raise FetchError("TinyFish redirected outside the store")
-        return page
-
-    return fetch_with_fallback
+def search_marketplaces(query: str, key: str) -> list[list[str]] | None:
+    """Product URLs per marketplace, or None when TinyFish is unavailable (the caller then scrapes directly).
+    One search per store: a combined search mostly returns category pages instead of products."""
+    with httpx2.Client(timeout=SEARCH_TIMEOUT, headers={"X-API-Key": key}) as client:
+        with ThreadPoolExecutor(max_workers=len(MARKETPLACE_DOMAINS)) as pool:
+            groups = list(pool.map(lambda d: _search_store(client, query, d), MARKETPLACE_DOMAINS))
+    return None if all(g is None for g in groups) else [g or [] for g in groups]
