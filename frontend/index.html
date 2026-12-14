@@ -135,7 +135,13 @@
   html.theme-fading .muted,
   html.theme-fading .meta-line,
   html.theme-fading .store-at,
-  html.theme-fading .stores-scanned {
+  html.theme-fading .stores-scanned,
+  html.theme-fading .landing-card,
+  html.theme-fading .landing-card h3,
+  html.theme-fading .landing-card p,
+  html.theme-fading .verdict-list li,
+  html.theme-fading .step-num,
+  html.theme-fading .store-chip {
     transition:
       background-color 1.2s cubic-bezier(0.22, 1, 0.36, 1),
       color 1.2s cubic-bezier(0.22, 1, 0.36, 1),
@@ -219,12 +225,60 @@
   body.splashing .brand-mark { opacity: 0; }
   body.splashing .hero,
   body.splashing .search-panel,
+  body.splashing #landing,
   body.splashing .site-footer {
     opacity: 0;
     transform: translateY(18px) scale(0.96);
   }
   .hero,
   .search-panel,
+  /* Landing sections: shown until the first search, then results take their place. */
+  #out:not(:empty) + #landing { display: none; }
+  #landing { transition: opacity 0.78s cubic-bezier(0.16, 1, 0.3, 1), transform 0.78s cubic-bezier(0.16, 1, 0.3, 1); }
+  .landing-section { margin-top: var(--space-15); }
+  .landing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-7); }
+  .landing-card {
+    background: var(--on-fg);
+    border: 1px solid var(--alpha-01);
+    border-radius: var(--radius-2xs);
+    padding: var(--space-10);
+  }
+  .landing-card h3 { margin: var(--space-7) 0 var(--space-4); font-size: 20px; font-weight: 600; color: var(--fg); }
+  .landing-card p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--fg-muted); }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-pill);
+    background: var(--fg);
+    color: var(--on-fg);
+    font-weight: 600;
+  }
+  .landing-card .landing-lead { color: var(--fg); font-weight: 500; }
+  .verdict-list { list-style: none; margin: var(--space-9) 0 0; padding: 0; display: grid; gap: var(--space-6); }
+  .verdict-list li { display: grid; grid-template-columns: 190px 1fr; align-items: center; gap: var(--space-7); color: var(--fg-muted); }
+  .verdict-list .eco-pill { justify-self: start; }
+  .store-chips { display: flex; flex-wrap: wrap; gap: var(--space-4); margin: var(--space-6) 0 var(--space-10); }
+  .store-chips:last-child { margin-bottom: 0; }
+  .store-chip {
+    background: var(--bg);
+    color: var(--fg);
+    border: 1px solid var(--alpha-01);
+    border-radius: var(--radius-pill);
+    padding: 6px 14px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  @media (max-width: 920px) {
+    .landing-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .landing-section { margin-top: var(--space-13); }
+    .landing-card { padding: var(--space-7); }
+    .verdict-list li { grid-template-columns: 1fr; gap: var(--space-3); }
+  }
   .site-footer {
     transition: opacity 0.78s cubic-bezier(0.16, 1, 0.3, 1), transform 0.78s cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -1135,6 +1189,17 @@
     display: block;
     filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.22));
   }
+  /* Same leaf with its shadow pre-rendered into the image: no live filter per frame (smooth on phones). */
+  .clover-leaf img.baked {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: auto;
+    max-width: none;
+    height: calc(100% * var(--bake-h, 1));
+    transform: translate(-50%, -50%);
+    filter: none;
+  }
   .clover-leaf.fallen {
     opacity: 1;
     transform: translate3d(calc(var(--x, 50vw) + var(--drift, 0px)), var(--y, 50vh), 0) rotate(var(--r1, 140deg)) scale(1);
@@ -1155,7 +1220,9 @@
     width: 72vw;
     border-radius: var(--radius-pill);
     background: linear-gradient(90deg, transparent, var(--ribbon-color, rgba(255, 255, 255, 0.16)), transparent);
-    filter: blur(12px);
+    /* Soft top and bottom edges via a mask, not a live blur filter (cheap to animate). */
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
     opacity: 0;
     pointer-events: none;
     will-change: transform, opacity;
@@ -1327,6 +1394,65 @@ try {
   </section>
 
   <div id="out"></div>
+
+  <div id="landing">
+    <section class="landing-section" aria-labelledby="how-heading">
+      <h2 class="section-heading" id="how-heading">How Clover works</h2>
+      <div class="landing-grid">
+        <div class="landing-card">
+          <span class="step-num">1</span>
+          <h3>Search once</h3>
+          <p>One search covers Amazon.in, Flipkart, Nykaa and 20 eco brand stores, so you stop opening ten tabs.</p>
+        </div>
+        <div class="landing-card">
+          <span class="step-num">2</span>
+          <h3>Every claim checked</h3>
+          <p>"Eco-friendly", "organic", "biodegradable": each claim is checked against India's CCPA greenwashing guidelines and official certification registries.</p>
+        </div>
+        <div class="landing-card">
+          <span class="step-num">3</span>
+          <h3>Buy with the facts</h3>
+          <p>Compare price per unit, ratings and the Eco Score side by side, with a plain-English reason for every point.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section" aria-labelledby="score-heading">
+      <h2 class="section-heading" id="score-heading">What the Eco Score means</h2>
+      <div class="landing-card">
+        <p class="landing-lead">Every product starts at 40: no evidence either way. Certifications we can confirm add points. Claims with no proof, or that can't be true, take points away.</p>
+        <ul class="verdict-list">
+          <li><span class="eco-pill verified">Verified eco claims</span><span>Its certification is confirmed with the body that issued it.</span></li>
+          <li><span class="eco-pill partly_verified">Partly verified</span><span>Some claims are backed by a confirmed certification; others aren't.</span></li>
+          <li><span class="eco-pill not_checked">Not yet verified</span><span>Read live from the store just now. Its claims are shown, but not scored until we check them.</span></li>
+          <li><span class="eco-pill unverified_claims">Unverified claims</span><span>Eco claims with no certification behind them.</span></li>
+          <li><span class="eco-pill misleading">Claim can't be true</span><span>Like "100% chemical-free". Everything is made of chemicals.</span></li>
+          <li><span class="eco-pill no_claims">No eco claims</span><span>The listing makes none, so nothing is added or taken away.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="landing-section" aria-labelledby="stores-heading">
+      <h2 class="section-heading" id="stores-heading">Where we look</h2>
+      <div class="landing-card">
+        <p class="landing-lead">Marketplaces</p>
+        <div class="store-chips">
+          <span class="store-chip">Amazon.in</span><span class="store-chip">Flipkart</span><span class="store-chip">Nykaa</span>
+        </div>
+        <p class="landing-lead">Eco brand stores</p>
+        <div class="store-chips">
+          <span class="store-chip">Minimalist</span><span class="store-chip">Dot &amp; Key</span><span class="store-chip">Plum</span><span class="store-chip">Juicy Chemistry</span><span class="store-chip">mCaffeine</span><span class="store-chip">Mamaearth</span><span class="store-chip">SoulTree</span><span class="store-chip">Vilvah</span><span class="store-chip">Earth Rhythm</span><span class="store-chip">Rustic Art</span><span class="store-chip">Khadi Natural</span><span class="store-chip">Biotique</span><span class="store-chip">Beco</span><span class="store-chip">Bare Necessities</span><span class="store-chip">Brown Living</span><span class="store-chip">The Better Home</span><span class="store-chip">Born Good</span><span class="store-chip">Koparo</span><span class="store-chip">Phool</span><span class="store-chip">No Nasties</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section" aria-labelledby="wa-heading">
+      <h2 class="section-heading" id="wa-heading">Also on WhatsApp</h2>
+      <div class="landing-card">
+        <p class="landing-lead">Send the Clover bot a product name, like "bamboo toothbrush", or paste a store link. It replies with the best picks, prices and Eco Scores right in the chat.</p>
+      </div>
+    </section>
+  </div>
 </main>
 
 <div class="scroll-rail" id="scroll-rail" aria-hidden="true">
@@ -1907,6 +2033,31 @@ function applyTheme(nextTheme) {
   syncThemeToggleAria();
 }
 
+// Leaf images with the drop shadow drawn in once, so the theme transition doesn't run 120 live filters per frame.
+const bakedLeaves = {};
+function bakeLeaf(src) {
+  const img = new Image();
+  img.onload = () => {
+    const ref = 160; // the CSS shadow (0 10px 22px) is sized for a ~160px leaf
+    const k = img.naturalWidth / ref;
+    const pad = Math.ceil(44 * k);
+    const canvas = document.createElement("canvas");
+    canvas.width = img.naturalWidth + pad * 2;
+    canvas.height = img.naturalHeight + pad * 2;
+    const ctx = canvas.getContext("2d");
+    ctx.shadowColor = "rgba(0, 0, 0, 0.22)";
+    ctx.shadowBlur = 22 * k;
+    ctx.shadowOffsetY = 10 * k;
+    ctx.drawImage(img, pad, pad);
+    canvas.toBlob((blob) => {
+      if (blob) bakedLeaves[src] = { url: URL.createObjectURL(blob), h: canvas.height / img.naturalHeight };
+    });
+  };
+  img.src = src;
+}
+bakeLeaf("logo.png");
+bakeLeaf("logo-dark.png");
+
 function toggleThemeWithWind() {
   if (isSwitchingTheme) return;
   const currentlyDark = document.documentElement.dataset.theme === "dark";
@@ -1927,6 +2078,8 @@ function toggleThemeWithWind() {
   const overlay = document.createElement("div");
   overlay.className = "theme-transition";
   overlay.setAttribute("aria-hidden", "true");
+  const baked = bakedLeaves[leafSrc];
+  if (baked) overlay.style.setProperty("--bake-h", baked.h.toFixed(4));
 
   // Uneven, multi-size clover leaves cascading across the viewport
   const cols = 10;
@@ -1972,7 +2125,8 @@ function toggleThemeWithWind() {
     leaf.style.setProperty("--fall-delay", `${fallDelay}ms`);
 
     const img = document.createElement("img");
-    img.src = leafSrc;
+    img.src = baked ? baked.url : leafSrc;
+    if (baked) img.className = "baked";
     img.alt = "";
     leaf.appendChild(img);
     overlay.appendChild(leaf);
