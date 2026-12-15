@@ -47,6 +47,20 @@ def test_best_pick_must_have_a_confirmed_certification(catalog_of):
     assert not any("best_value" in r.badges for r in results)
 
 
+def test_best_pick_needs_a_green_eco_score(catalog_of):
+    # Certified, but unproven claims pull its Eco Score down to the 40s: Clover won't call that its best pick.
+    weak = make_product(
+        "weak", price=200, claims=["Certified organic", "Biodegradable"],
+        certifications=[{"id": "leaping_bunny", "verified": True}],
+    )
+    _, _, plain = eyeliners()
+    results = rank([weak, plain], catalog_of(weak, plain), Weights())
+    assert weak.id in [r.id for r in results]
+    assert next(r for r in results if r.id == "weak").eco.score < 70
+    assert not any("best_pick" in r.badges for r in results)
+    assert any("best_value" in r.badges for r in results)
+
+
 def test_best_value_when_nothing_is_certified(catalog_of):
     _, _, plain = eyeliners()
     other = make_product("other", price=900)
@@ -61,6 +75,16 @@ def test_brand_site_listing_is_named_after_the_brand(catalog_of):
     assert rank([own], catalog, Weights())[0].best_offer.store_name == "Juicy Chemistry"
     assert catalog.store_names([own]) == ["Juicy Chemistry"]
     assert catalog.store_names([]) == []  # no results: name no stores
+
+
+def test_brand_site_without_a_brand_is_named_after_its_website(catalog_of):
+    own = make_product(
+        "own", brand="",
+        listings=[{"store": "brand_site", "url": "https://www.juicychemistry.com/products/shampoo", "price": 400}],
+    )
+    catalog = catalog_of(own)
+    assert rank([own], catalog, Weights())[0].best_offer.store_name == "juicychemistry.com"
+    assert catalog.store_names([own]) == ["juicychemistry.com"]
 
 
 def test_eco_weight_reorders_results(catalog_of):

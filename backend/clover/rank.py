@@ -2,6 +2,7 @@
 
 import math
 from typing import TYPE_CHECKING
+from urllib.parse import urlparse
 
 from .audit import audit
 from .models import Listing, Offer, Product, ProductResult, Quantity, RatingSummary, Scores, Weights
@@ -15,6 +16,9 @@ PRIOR_REVIEWS = 25
 
 FLAGGED_VERDICTS = ("misleading", "unverified_claims")
 VERIFIED_VERDICTS = ("verified", "partly_verified")
+# "Best pick" also needs a green Eco Score (the band the site colours green), so a certified product that loses
+# most of its points to unproven claims isn't recommended over greener ones.
+BEST_PICK_MIN_ECO = 70
 
 # Price score drops this many points each time the price doubles over the cheapest (32x pricier scores 0).
 # A log scale keeps one very cheap outlier from flattening every other score to near zero.
@@ -58,9 +62,17 @@ def rating_score(summary: RatingSummary) -> float:
 BRAND_SITE = "brand_site"
 
 
-def store_display_name(store: str, brand: str, store_names: dict[str, str]) -> str:
-    if store == BRAND_SITE and brand:
+def brand_site_name(brand: str | None, url: str) -> str:
+    """A brand's own shop is named after the brand, or after its website when the brand isn't known."""
+    if brand:
         return brand
+    host = urlparse(url).hostname or ""
+    return host.removeprefix("www.") or "Brand website"
+
+
+def store_display_name(store: str, brand: str, store_names: dict[str, str], url: str = "") -> str:
+    if store == BRAND_SITE:
+        return brand_site_name(brand, url)
     return store_names.get(store, store)
 
 
@@ -72,7 +84,7 @@ def _offer(listing: Listing, product: Product, store_names: dict[str, str]) -> O
         discount = round((listing.mrp - listing.price) / listing.mrp * 100)
     return Offer(
         store=listing.store,
-        store_name=store_display_name(listing.store, product.brand, store_names),
+        store_name=store_display_name(listing.store, product.brand, store_names, listing.url),
         url=listing.url,
         price=listing.price,
         mrp=listing.mrp,
@@ -134,9 +146,14 @@ def rank(products: list[Product], catalog: "Catalog", weights: Weights) -> list[
     results = [r for _, _, r in scored]
 
     # "Best pick" is Clover's recommendation, so it must be green: a certification confirmed with its issuer,
-    # and buyable now. When no product qualifies, the best unflagged buyable product is only "Best value".
+    # a green Eco Score, and buyable now. When no product qualifies, the best unflagged buyable product is only
+    # "Best value".
     best_pick = next(
-        (r for r in results if r.eco.verdict in VERIFIED_VERDICTS and r.best_offer.in_stock), None
+        (
+            r for r in results
+            if r.eco.verdict in VERIFIED_VERDICTS and r.eco.score >= BEST_PICK_MIN_ECO and r.best_offer.in_stock
+        ),
+        None,
     )
     best_value = None if best_pick else next(
         (r for r in results if r.eco.verdict not in FLAGGED_VERDICTS and r.best_offer.in_stock), None

@@ -9,7 +9,7 @@ from pydantic import ValidationError
 
 from .audit import audit
 from .models import DatasetInfo, DatasetKind, Product, SnapshotFile
-from .rank import BRAND_SITE
+from .rank import BRAND_SITE, brand_site_name
 from .rulebook import DATA_DIR, Rulebook
 
 SNAPSHOT_DIR = DATA_DIR / "snapshot"
@@ -104,5 +104,5 @@ class Catalog:
         for sid in sorted(ids):
             if sid not in self.rulebook.stores:
                 names.append(self.rulebook.live_store_names.get(sid, sid))
-        brands = sorted({p.brand or "Brand store" for p in source for l in p.listings if l.store == BRAND_SITE})
+        brands = sorted({brand_site_name(p.brand, l.url) for p in source for l in p.listings if l.store == BRAND_SITE})
         return names + [b for b in brands if b not in names]
