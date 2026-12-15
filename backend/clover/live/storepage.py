@@ -171,21 +171,40 @@ def _amazon_details(html: str, ld_item: dict, url: str) -> PageDetails | None:
     return PageDetails(name=name, brand=brand, description=desc, image_url=img, size=_size(name))
 
 
+def _amazon_price(html: str) -> float | None:
+    """The product's own price. Amazon often leaves the main price block empty for us while the page is full of other
+    products' prices, so only blocks about this product count: the main price, "This item", then "New from"."""
+    blocks = [html[m.end():].split("data-feature-name=", 1)[0] for m in re.finditer(r'id="corePrice[^"]*"[^>]*>', html)]
+    if m := re.search(r'This item:\s*</span>(.*?)id="ProductTitle-2"', html, re.S):
+        blocks.append(m.group(1))
+    if m := re.search(r'<a[^>]+id="aod-ingress-link"[^>]*>(.*?)</a>', html, re.S):
+        blocks.append(m.group(1))
+    for block in blocks:
+        m = re.search(r'class="a-offscreen"[^>]*>[^0-9<]*([\d,]+(?:\.\d+)?)', block) or re.search(
+            r'class="a-price-whole"[^>]*>([\d,]+)', block
+        )
+        if m and (price := _number(m.group(1))):
+            return price
+    return None
+
+
+def _amazon_in_stock(html: str) -> bool | None:
+    avail = re.search(r'id="availability"[^>]*>(.*?)</div>', html, re.S)
+    text = _text(avail.group(1)).lower() if avail else ""
+    if "unavailable" in text or "out of stock" in text or 'id="outOfStock"' in html:
+        return False
+    return True if "in stock" in text or 'id="add-to-cart-button"' in html else None
+
+
 def _amazon_offer(html: str) -> PageOffer:
-    pm = re.search(r'id="corePrice[^"]*"[^>]*>.*?class="a-price-whole"[^>]*>([\d,]+)', html, re.S)
-    if not pm:
-        pm = re.search(r'class="a-price[^"]*"[^>]*>.*?class="a-offscreen"[^>]*>[^0-9]*([\d,]+(?:\.\d+)?)', html, re.S)
-    price = _number(pm.group(1)) if pm else None
+    price = _amazon_price(html)
     if not price:
         return PageOffer()
-    avail = re.search(r'id="availability"[^>]*>(.*?)</div>', html, re.S)
-    avail_text = _text(avail.group(1)).lower() if avail else ""
-    in_stock = False if "unavailable" in avail_text or "out of stock" in avail_text else (True if "in stock" in avail_text else None)
     rat = re.search(r'id="acrPopover"[^>]*title="([\d.]+)\s+out of\s+5', html)
-    rev = re.search(r'id="acrCustomerReviewText"[^>]*>([\d,]+)', html)
+    rev = re.search(r'id="acrCustomerReviewText"[^>]*>\s*\(?([\d,]+)', html)
     return PageOffer(
         price=price,
-        in_stock=in_stock,
+        in_stock=_amazon_in_stock(html),
         rating=_number(rat.group(1)) if rat else None,
         review_count=_whole(rev.group(1)) if rev else None,
     )

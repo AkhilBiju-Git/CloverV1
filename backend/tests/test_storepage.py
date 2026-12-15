@@ -117,3 +117,29 @@ def test_amazon_product_html_extraction():
     assert "biodegradable" in details.description
     assert details.image_url == "https://m.media-amazon.com/images/I/example.jpg"
     assert offer == PageOffer(price=199, in_stock=True, rating=4.1, review_count=4121)
+
+
+AMAZON_EMPTY_PRICE_BLOCK = """
+  <span id="productTitle">Dove Intense Repair Shampoo, 180 ml</span>
+  <span id="acrCustomerReviewText" aria-label="1,038 Reviews">(1,038)</span>
+  <div id="corePrice_feature_div" data-feature-name="corePrice"></div>
+  <div id="dealProgress_feature_div" data-feature-name="dealProgress"></div>
+  %s
+  <div data-asin="B07BDP69GH"><span class="a-price"><span class="a-offscreen">₹110.00</span>
+    <span class="a-price-whole">110</span></span></div>
+"""
+
+
+def test_amazon_never_takes_another_products_price():
+    html = AMAZON_EMPTY_PRICE_BLOCK % ""
+    assert read_offer(html, "https://www.amazon.in/dp/B0C4TKPBYQ") == PageOffer()
+
+
+def test_amazon_price_from_the_products_own_blocks():
+    this_item = """<span> This item: </span><span>Dove</span><div id="ProductSpecs-1">
+      <span class="a-offscreen">₹405.50</span></div><div id="ProductTitle-2"></div>"""
+    new_from = """<a id="aod-ingress-link" href="#">New (6) from <span class="a-offscreen">₹185.00</span></a>
+      <input id="add-to-cart-button">"""
+    url = "https://www.amazon.in/dp/B0C4TKPBYQ"
+    assert read_offer(AMAZON_EMPTY_PRICE_BLOCK % this_item, url).price == 405.5
+    assert read_offer(AMAZON_EMPTY_PRICE_BLOCK % new_from, url) == PageOffer(price=185, in_stock=True, review_count=1038)

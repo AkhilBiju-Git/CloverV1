@@ -68,7 +68,8 @@
       ],
       "listings": [
         {"store": "nykaa", "url": "https://www.nykaa.com/mamaearth-charcoal-black-long-stay-kajal-black-waterproof-for-11-hour-smudge-free-stay/p/3434651", "price": 284, "mrp": 299, "rating": 4.3, "review_count": 9543},
-        {"store": "flipkart", "url": "https://www.flipkart.com/mamaearth-long-stay-kajal/p/itmfcc934474b63a", "price": 299, "mrp": 299, "rating": 4.3, "review_count": 42884}
+        {"store": "flipkart", "url": "https://www.flipkart.com/mamaearth-long-stay-kajal/p/itmfcc934474b63a", "price": 299, "mrp": 299, "rating": 4.3, "review_count": 42884},
+        {"store": "amazon_in", "url": "https://www.amazon.in/dp/B09GBC38RZ", "price": 254, "rating": 4.1, "review_count": 6186}
       ]
     },
     {
@@ -90,7 +91,8 @@
       ],
       "listings": [
         {"store": "nykaa", "url": "https://www.nykaa.com/plum-natur-studio-all-day-wear-kohl-kajal/p/14177485", "price": 449, "mrp": 499, "rating": 4.4, "review_count": 28860},
-        {"store": "flipkart", "url": "https://www.flipkart.com/plum-naturstudio-all-day-wear-kohl-kajal/p/itmd60c8904f924c", "price": 449, "mrp": 499, "rating": 4.3, "review_count": 28454}
+        {"store": "flipkart", "url": "https://www.flipkart.com/plum-naturstudio-all-day-wear-kohl-kajal/p/itmd60c8904f924c", "price": 449, "mrp": 499, "rating": 4.3, "review_count": 28454},
+        {"store": "amazon_in", "url": "https://www.amazon.in/dp/B0191U3LU0", "price": 400, "rating": 4.2, "review_count": 11992}
       ]
     },
     {
@@ -128,7 +130,8 @@
       ],
       "certifications": [],
       "listings": [
-        {"store": "nykaa", "url": "https://www.nykaa.com/himalaya-kajal/p/152409", "price": 120, "mrp": 140, "rating": 4.3, "review_count": 11713}
+        {"store": "nykaa", "url": "https://www.nykaa.com/himalaya-kajal/p/152409", "price": 120, "mrp": 140, "rating": 4.3, "review_count": 11713},
+        {"store": "amazon_in", "url": "https://www.amazon.in/dp/B00791FM42", "price": 105, "rating": 4.2, "review_count": 5578}
       ]
     },
     {
@@ -142,7 +145,8 @@
       "claims": [],
       "certifications": [],
       "listings": [
-        {"store": "nykaa", "url": "https://www.nykaa.com/lotus-make-up-ecostay-kajal/p/66535", "price": 412, "mrp": 549, "rating": 4.4, "review_count": 2637}
+        {"store": "nykaa", "url": "https://www.nykaa.com/lotus-make-up-ecostay-kajal/p/66535", "price": 412, "mrp": 549, "rating": 4.4, "review_count": 2637},
+        {"store": "amazon_in", "url": "https://www.amazon.in/dp/B00LX45G1A", "price": 371, "rating": 4.1, "review_count": 2812}
       ]
     },
     {
@@ -160,7 +164,8 @@
         {"id": "peta_bwb", "verified": true, "evidence": "https://crueltyfree.peta.org/company/mylo/"}
       ],
       "listings": [
-        {"store": "flipkart", "url": "https://www.flipkart.com/mylo-baby-pure-kajal-100-natural-desi-ghee-smudge-proof/p/itm54b4a2e919b06?pid=KJLH3SD8GCCSZ3FK", "price": 199, "mrp": 249, "rating": 4.2, "review_count": 1722}
+        {"store": "flipkart", "url": "https://www.flipkart.com/mylo-baby-pure-kajal-100-natural-desi-ghee-smudge-proof/p/itm54b4a2e919b06?pid=KJLH3SD8GCCSZ3FK", "price": 199, "mrp": 249, "rating": 4.2, "review_count": 1722},
+        {"store": "amazon_in", "url": "https://www.amazon.in/dp/B0DDCHDRPG", "price": 199, "rating": 4.1, "review_count": 485}
       ]
     },
     {
@@ -194,7 +199,8 @@
       ],
       "certifications": [],
       "listings": [
-        {"store": "flipkart", "url": "https://www.flipkart.com/luvlap-100-natural-baby-kajal-pure-cow-ghee-castor-oil-coconut-almond-oil/p/itm56700c7140a3e", "price": 239, "mrp": 249, "rating": 4.4, "review_count": 501}
+        {"store": "flipkart", "url": "https://www.flipkart.com/luvlap-100-natural-baby-kajal-pure-cow-ghee-castor-oil-coconut-almond-oil/p/itm56700c7140a3e", "price": 239, "mrp": 249, "rating": 4.4, "review_count": 501},
+        {"store": "amazon_in", "url": "https://www.amazon.in/dp/B0FTZBB644", "price": 199, "rating": 4.3, "review_count": 663}
       ]
     },
     {
@@ -211,7 +217,8 @@
       ],
       "certifications": [],
       "listings": [
-        {"store": "flipkart", "url": "https://www.flipkart.com/babyhug-100-natural-kajal-tear-free-formula-baby-safe-cow-ghee-camphor-tulsi/p/itmeefc0a31f88ed?pid=KJLHQHUB3CKHDGQR", "price": 223, "mrp": 245, "rating": 4.4, "review_count": 122}
+        {"store": "flipkart", "url": "https://www.flipkart.com/babyhug-100-natural-kajal-tear-free-formula-baby-safe-cow-ghee-camphor-tulsi/p/itmeefc0a31f88ed?pid=KJLHQHUB3CKHDGQR", "price": 223, "mrp": 245, "rating": 4.4, "review_count": 122},
+        {"store": "amazon_in", "url": "https://www.amazon.in/dp/B0DJDLGCFQ", "price": 229, "rating": 4, "review_count": 54}
       ]
     }
   ]

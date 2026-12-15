@@ -18,7 +18,8 @@
       ],
       "listings": [
         {"store": "brand_site", "url": "https://juicychemistry.com/products/moisturising-daily-use-shampoo", "price": 549, "mrp": 599, "rating": 4.2, "review_count": 645, "in_stock": false},
-        {"store": "nykaa", "url": "https://www.nykaa.com/juicy-chemistry-moisturising-daily-use-shampoo/p/7408373", "price": 509, "mrp": 599, "rating": 4.1, "review_count": 21, "in_stock": false}
+        {"store": "nykaa", "url": "https://www.nykaa.com/juicy-chemistry-moisturising-daily-use-shampoo/p/7408373", "price": 509, "mrp": 599, "rating": 4.1, "review_count": 21, "in_stock": false},
+        {"store": "amazon_in", "url": "https://www.amazon.in/dp/B0DNXMQPSK", "price": 599, "rating": 3.8, "review_count": 59}
       ]
     },
     {
@@ -55,7 +56,8 @@
         {"id": "peta_bwb", "verified": true, "evidence": "https://crueltyfree.peta.org/company/love-beauty-and-planet-unilever/"}
       ],
       "listings": [
-        {"store": "nykaa", "url": "https://www.nykaa.com/love-beauty-planet-argan-oil-and-lavender-sulfate-free-smooth-and-serene-shampoo/p/4243575?skuId=575169", "price": 414, "mrp": 690, "rating": 4.4, "review_count": 106237}
+        {"store": "nykaa", "url": "https://www.nykaa.com/love-beauty-planet-argan-oil-and-lavender-sulfate-free-smooth-and-serene-shampoo/p/4243575?skuId=575169", "price": 414, "mrp": 690, "rating": 4.4, "review_count": 106237},
+        {"store": "amazon_in", "url": "https://www.amazon.in/dp/B07YSY6S6F", "price": 385, "rating": 4.1, "review_count": 7947}
       ]
     },
     {
@@ -75,7 +77,8 @@
       ],
       "listings": [
         {"store": "nykaa", "url": "https://www.nykaa.com/mamaearth-onion-shampoo-for-hair-growth-hair-fall-control-with-onion-plant-keratin/p/3985404?skuId=7731287", "price": 450, "mrp": 899, "rating": 4.2, "review_count": 68747},
-        {"store": "flipkart", "url": "https://www.flipkart.com/mamaearth-onion-shampoo-growth-hair-fall-control-plant-keratin/p/itmd65ab71faa0eb?pid=SMPGGSJHRHHHYWRG", "price": 627, "mrp": 899, "rating": 4.2, "review_count": 424683}
+        {"store": "flipkart", "url": "https://www.flipkart.com/mamaearth-onion-shampoo-growth-hair-fall-control-plant-keratin/p/itmd65ab71faa0eb?pid=SMPGGSJHRHHHYWRG", "price": 627, "mrp": 899, "rating": 4.2, "review_count": 424683},
+        {"store": "amazon_in", "url": "https://www.amazon.in/dp/B0BG8GPD5F", "price": 405.5, "rating": 4, "review_count": 59115}
       ]
     },
     {
@@ -135,7 +138,8 @@
       "claims": [],
       "certifications": [],
       "listings": [
-        {"store": "flipkart", "url": "https://www.flipkart.com/head-shoulders-smooth-silky-anti-dandruff-shampoo-all-hair-types/p/itmf4w5schj8hvte?pid=SMPETEEWDNQYFPHZ", "price": 248, "mrp": 250, "rating": 4.4, "review_count": 140981}
+        {"store": "flipkart", "url": "https://www.flipkart.com/head-shoulders-smooth-silky-anti-dandruff-shampoo-all-hair-types/p/itmf4w5schj8hvte?pid=SMPETEEWDNQYFPHZ", "price": 248, "mrp": 250, "rating": 4.4, "review_count": 140981},
+        {"store": "amazon_in", "url": "https://www.amazon.in/dp/B015MXZOP0", "price": 185, "rating": 4.3, "review_count": 1653}
       ]
     }
   ]

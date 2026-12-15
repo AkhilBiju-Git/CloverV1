@@ -38,7 +38,8 @@
       ],
       "certifications": [],
       "listings": [
-        {"store": "flipkart", "url": "https://www.flipkart.com/beco-matic-front-load-natural-formula-tough-stain-removal-lavender-liquid-detergent/p/itm00669bdf779a0?pid=LDGGVE3WT5GPBVCF", "price": 300, "mrp": 349, "rating": 4.3, "review_count": 7394}
+        {"store": "flipkart", "url": "https://www.flipkart.com/beco-matic-front-load-natural-formula-tough-stain-removal-lavender-liquid-detergent/p/itm00669bdf779a0?pid=LDGGVE3WT5GPBVCF", "price": 300, "mrp": 349, "rating": 4.3, "review_count": 7394},
+        {"store": "amazon_in", "url": "https://www.amazon.in/dp/B0CH9SYKCM", "price": 298, "rating": 4.1, "review_count": 6261}
       ]
     },
     {
@@ -72,7 +73,8 @@
       "claims": [],
       "certifications": [],
       "listings": [
-        {"store": "flipkart", "url": "https://www.flipkart.com/ifb-front-load-fluff-liquid-detergent-multi-fragrance/p/itmfhgrarbrcdmtw?pid=LDGGHURBUAWHNX59", "price": 748, "mrp": 750, "rating": 4.2, "review_count": 5403}
+        {"store": "flipkart", "url": "https://www.flipkart.com/ifb-front-load-fluff-liquid-detergent-multi-fragrance/p/itmfhgrarbrcdmtw?pid=LDGGHURBUAWHNX59", "price": 748, "mrp": 750, "rating": 4.2, "review_count": 5403},
+        {"store": "amazon_in", "url": "https://www.amazon.in/dp/B09XXPW753", "price": 625, "rating": 4.5, "review_count": 767}
       ]
     },
     {
@@ -93,7 +95,8 @@
         {"id": "peta_bwb", "verified": true, "evidence": "https://crueltyfree.peta.org/company/koparo-clean/"}
       ],
       "listings": [
-        {"store": "flipkart", "url": "https://www.flipkart.com/koparo-organic-dishwash-liquid-natural-non-toxic-soft-hands-baby-pet-safe-dish-cleaning-gel/p/itm6924b0c459bc5?pid=DCGGW4QER6GFDABT", "price": 438, "mrp": 470, "rating": 4.3, "review_count": 637}
+        {"store": "flipkart", "url": "https://www.flipkart.com/koparo-organic-dishwash-liquid-natural-non-toxic-soft-hands-baby-pet-safe-dish-cleaning-gel/p/itm6924b0c459bc5?pid=DCGGW4QER6GFDABT", "price": 438, "mrp": 470, "rating": 4.3, "review_count": 637},
+        {"store": "amazon_in", "url": "https://www.amazon.in/dp/B0BD8VSV22", "price": 263, "rating": 4.1, "review_count": 2312}
       ]
     },
     {
@@ -110,7 +113,8 @@
       ],
       "certifications": [],
       "listings": [
-        {"store": "flipkart", "url": "https://www.flipkart.com/beco-dishwash-liquid-orangey-freshness-tough-grease-removal-formula-ecofriendly-dish-cleaning-gel/p/itm5517b627b6f2c?pid=DWDH5GJYVFMBHDYS", "price": 265, "mrp": 299, "rating": 4.2, "review_count": 5281}
+        {"store": "flipkart", "url": "https://www.flipkart.com/beco-dishwash-liquid-orangey-freshness-tough-grease-removal-formula-ecofriendly-dish-cleaning-gel/p/itm5517b627b6f2c?pid=DWDH5GJYVFMBHDYS", "price": 265, "mrp": 299, "rating": 4.2, "review_count": 5281},
+        {"store": "amazon_in", "url": "https://www.amazon.in/dp/B0D879F3LR", "price": 269, "rating": 4.1, "review_count": 5160}
       ]
     },
     {
@@ -129,7 +133,8 @@
         {"id": "peta_bwb", "verified": true, "evidence": "https://crueltyfree.peta.org/company/herbal-strategi-homecare-pvt-ltd/"}
       ],
       "listings": [
-        {"store": "flipkart", "url": "https://www.flipkart.com/herbal-strategi-dishwash-liquid-100-herbal-tough-grease-plant-based-dish-cleaning-gel/p/itm1a2791df66145?pid=DCGH3ZVEH7BUGWYG", "price": 154, "mrp": 179, "rating": 4.2, "review_count": 196}
+        {"store": "flipkart", "url": "https://www.flipkart.com/herbal-strategi-dishwash-liquid-100-herbal-tough-grease-plant-based-dish-cleaning-gel/p/itm1a2791df66145?pid=DCGH3ZVEH7BUGWYG", "price": 154, "mrp": 179, "rating": 4.2, "review_count": 196},
+        {"store": "amazon_in", "url": "https://www.amazon.in/dp/B07KSCX335", "price": 173, "rating": 4.1, "review_count": 959}
       ]
     },
     {

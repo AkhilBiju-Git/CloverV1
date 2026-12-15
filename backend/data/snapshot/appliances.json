@@ -16,7 +16,8 @@
         {"id": "bee_5_star", "verified": true, "evidence": "BEE register lists Godrej HIC 18J5TG (listing model 'AC 1.5T EC HIC 18J5TG WA') as 5 star, ISEER 5.65, 657.81 kWh/year, valid till 31-12-2027; checked 2026-12-09"}
       ],
       "listings": [
-        {"store": "flipkart", "url": "https://www.flipkart.com/godrej-2026-model-1-5-ton-5-star-split-inverter-5-in-1-convertible-ai-powered-heavy-duty-cooling-52-degree-celsius-i-sense-technology-ac/p/itm71ff06cea3b01?pid=ACNHKCMMSVWJDAFC", "price": 35908, "mrp": 52000, "rating": 4.1, "review_count": 15575}
+        {"store": "flipkart", "url": "https://www.flipkart.com/godrej-2026-model-1-5-ton-5-star-split-inverter-5-in-1-convertible-ai-powered-heavy-duty-cooling-52-degree-celsius-i-sense-technology-ac/p/itm71ff06cea3b01?pid=ACNHKCMMSVWJDAFC", "price": 35908, "mrp": 52000, "rating": 4.1, "review_count": 15575},
+        {"store": "amazon_in", "url": "https://www.amazon.in/dp/B0GMDDY284", "price": 39990, "rating": 3.7, "review_count": 76}
       ]
     },
     {
@@ -32,7 +33,8 @@
         {"id": "bee_5_star", "verified": true, "evidence": "BEE register lists Panasonic CS-NU18BKY5WX/CU-NU18BKY5WX as 5 star, ISEER 5.8, 681.01 kWh/year, valid till 31-12-2027; checked 2026-12-09"}
       ],
       "listings": [
-        {"store": "flipkart", "url": "https://www.flipkart.com/panasonic-2026-model-1-5-ton-5-star-split-inverter-wi-fi-smart-dustbuster-tech-matter-enabled-ai-higher-airflow-4-way-swing-cools-55-deg-c-copper-condenser-8in1-convertible-pm0-1-filter-ac/p/itmc906016840684?pid=ACNHJZN5F8GKZ59X", "price": 49990, "mrp": 63500, "rating": 4.3, "review_count": 24813}
+        {"store": "flipkart", "url": "https://www.flipkart.com/panasonic-2026-model-1-5-ton-5-star-split-inverter-wi-fi-smart-dustbuster-tech-matter-enabled-ai-higher-airflow-4-way-swing-cools-55-deg-c-copper-condenser-8in1-convertible-pm0-1-filter-ac/p/itmc906016840684?pid=ACNHJZN5F8GKZ59X", "price": 49990, "mrp": 63500, "rating": 4.3, "review_count": 24813},
+        {"store": "amazon_in", "url": "https://www.amazon.in/dp/B0GHR4W2DR", "price": 49990, "rating": 3.9, "review_count": 977}
       ]
     },
     {
@@ -83,7 +85,8 @@
         {"id": "bee_3_star", "verified": true, "evidence": "BEE register lists Lloyd GLS18I3AGGSC as 3 star, ISEER 4.47, 831.01 kWh/year, valid till 31-12-2027; checked 2026-12-09"}
       ],
       "listings": [
-        {"store": "flipkart", "url": "https://www.flipkart.com/lloyd-2026-model-1-5-ton-3-star-split-inverter-ac/p/itme2ca1cb9f3a65?pid=ACNHHG4MTHXJBQNS", "price": 34899, "mrp": 56990, "rating": 4.1, "review_count": 23979}
+        {"store": "flipkart", "url": "https://www.flipkart.com/lloyd-2026-model-1-5-ton-3-star-split-inverter-ac/p/itme2ca1cb9f3a65?pid=ACNHHG4MTHXJBQNS", "price": 34899, "mrp": 56990, "rating": 4.1, "review_count": 23979},
+        {"store": "amazon_in", "url": "https://www.amazon.in/dp/B0GJDVGS6P", "price": 34899, "rating": 3.9, "review_count": 399}
       ]
     },
     {
