@@ -12,10 +12,10 @@ from rapidfuzz import fuzz
 
 from ..cache import TTLCache
 from ..catalog import Catalog, canonical_url
-from ..linkcheck import build_live_product, live_store
+from ..linkcheck import build_live_product, is_accessory_for, live_store, main_part
 from ..models import Listing, Product
 from ..rulebook import LiveStore, load_live_stores, normalize
-from ..search import ParsedQuery
+from ..search import OTHER, ParsedQuery, names_product
 from . import tinyfish
 from .storepage import USER_AGENT, FetchError, Page, fetch_page
 
@@ -24,6 +24,7 @@ DISCOVERY_TIMEOUT = 6.0
 PAGE_TIMEOUT = 7.0
 MAX_CANDIDATES = 28
 MORE_CANDIDATES = 44
+OTHER_CANDIDATES = 36  # searches we have no product type for: more pages, since fewer of them match
 CACHE_SECONDS = int(float(os.environ.get("CLOVER_CACHE_HOURS") or 6) * 60 * 60)
 EMPTY_CACHE_SECONDS = 10 * 60  # a blocked or empty search is retried sooner, but not on every request
 
@@ -119,8 +120,9 @@ def _interleave(groups: list[list[str]], limit: int) -> list[str]:
 
 def _select_shopify_stores(active_category: str | None) -> list[str]:
     """Pick category-matching stores (plus general stores), keeping discovery fast."""
-    if not active_category:
-        return [s.domain for s in SHOPIFY_ECO_STORES[:10]]
+    if not active_category:  # could be anything: the stores that sell a bit of everything, then a few others
+        broad = [s.domain for s in SHOPIFY_ECO_STORES if not s.categories or len(s.categories) >= 3]
+        return list(dict.fromkeys([*broad, *(s.domain for s in SHOPIFY_ECO_STORES[:5])]))
     return [s.domain for s in SHOPIFY_ECO_STORES if not s.categories or active_category in s.categories]
 
 
@@ -137,7 +139,7 @@ def discover_product_urls(
     )
     active_category = category or parsed.category
     per_store = 6 if max_candidates > MAX_CANDIDATES else 4
-    shopify_limit = 3 if max_candidates > MAX_CANDIDATES else 2
+    shopify_limit = 3 if max_candidates >= MORE_CANDIDATES else 2
 
     with httpx2.Client(
         headers={"User-Agent": USER_AGENT, "Accept": "text/html,application/json", "Accept-Language": "en-IN,en;q=0.9"},
@@ -268,7 +270,7 @@ class LiveSearcher:
     def search(
         self, query: str, parsed: ParsedQuery, category: str | None = None, *, more: bool = False
     ) -> list[Product]:
-        key = "search:" + json.dumps([normalize(query), category, more])
+        key = "search3:" + json.dumps([normalize(query), category, more])
         hit = self._cache.get(key)
         if hit is not None:
             return [Product.model_validate(p) for p in hit]
@@ -279,7 +281,9 @@ class LiveSearcher:
         return products
 
     def _search(self, query: str, parsed: ParsedQuery, category: str | None, more: bool) -> list[Product]:
-        urls = self.discover(query, parsed, category, max_candidates=MORE_CANDIDATES if more else MAX_CANDIDATES)
+        by_name = not parsed.product_types and bool(parsed.terms)  # no product type we know: match on the name
+        usual = OTHER_CANDIDATES if by_name else MAX_CANDIDATES
+        urls = self.discover(query, parsed, category, max_candidates=MORE_CANDIDATES if more else usual)
         if not urls:
             return []
 
@@ -303,13 +307,21 @@ class LiveSearcher:
             )
             if product is None:
                 return None
-            if not parsed.product_types and parsed.terms:
-                haystack = normalize(f"{product.brand} {product.name} {product.product_type.replace('_', ' ')}")
-                if fuzz.token_set_ratio(parsed.terms, haystack) < 65:
+            if by_name:
+                name = f"{product.brand} {product.name}"
+                head = f"{product.brand} {main_part(re.split(r' (?:with|for) ', product.name, flags=re.I)[0])}"
+                if not names_product(parsed.terms, head, name) or is_accessory_for(parsed.terms, head, name):
                     return None
             return product
 
         with ThreadPoolExecutor(max_workers=min(12, len(urls))) as pool:
             fetched = [p for p in pool.map(fetch_one, urls) if p is not None]
 
+        if by_name and any((p.category, p.product_type) == OTHER for p in fetched):
+            # "coffee" should show coffee, not coffee soap; a brand's own products ("mamaearth") still count.
+            words = set(parsed.terms.split())
+            fetched = [
+                p for p in fetched
+                if (p.category, p.product_type) == OTHER or words & set(normalize(p.brand).split())
+            ]
         return _merge_same_products(fetched)

@@ -69,7 +69,7 @@ def test_check_link_rejects_all_zero_weights(client):
 
 def test_reference_endpoints(client):
     assert client.get("/api/health").json()["status"] == "ok"
-    assert len(client.get("/api/categories").json()) == 6
+    assert len(client.get("/api/categories").json()) == 7
     makeup_certs = {c["id"] for c in client.get("/api/certifications", params={"category": "makeup"}).json()}
     assert "cosmos_organic" in makeup_certs
     assert "gots" not in makeup_certs

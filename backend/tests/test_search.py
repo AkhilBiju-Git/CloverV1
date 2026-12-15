@@ -41,6 +41,8 @@ def test_typo_triggers_did_you_mean_and_recovers_results(catalog_of):
     assert [r.id for r in response.results] == ["certified", "plain", "chemical-free"]
     assert suggest_correction("tootbrush", catalog.rulebook, catalog) == "toothbrush"
     assert suggest_correction("xyz123", catalog.rulebook, catalog) is None
+    assert suggest_correction("kajl", catalog.rulebook, catalog) == "kajal"
+    assert suggest_correction("sofa", catalog.rulebook, catalog) is None  # a real word, not a typo of "soap"
 
 
 def test_suggest_queries_supports_prefixes_and_typos(catalog_of):

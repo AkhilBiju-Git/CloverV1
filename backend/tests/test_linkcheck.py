@@ -4,7 +4,7 @@ import httpx2
 import pytest
 from factories import eyeliners, offline
 
-from clover.linkcheck import LIVE_NOTE, NOT_SUPPORTED, UNREACHABLE, LinkChecker, _is_accessory, _main_part, live_store
+from clover.linkcheck import LIVE_NOTE, NOT_SUPPORTED, UNREACHABLE, LinkChecker, _is_accessory, main_part, live_store
 from clover.live.storepage import FetchError, Page, fetch_page
 from clover.models import Weights
 from clover.rulebook import load_rulebook
@@ -101,10 +101,14 @@ def test_live_results_are_cached(catalog):
     assert store.fetched == [LIVE_URL]
 
 
-def test_page_we_cannot_use(catalog):
+def test_product_type_we_do_not_list_is_still_checked(catalog):
     store = FakeStore({LIVE_URL: Page(url=LIVE_URL, html=flipkart_page("BrightLash Wireless Earbuds"))})
     result = LinkChecker(catalog, fetch=store).check(LIVE_URL, Weights())
-    assert not result.found and "don't compare that kind of product" in result.message
+    assert result.found and (result.product.category, result.product.product_type) == ("general", "other")
+    assert result.alternatives == []
+
+
+def test_page_we_cannot_use(catalog):
     assert LinkChecker(catalog, fetch=offline).check(LIVE_URL, Weights()).message == UNREACHABLE
 
 
@@ -134,6 +138,6 @@ def test_live_page_naming_a_certification_gets_half_credit(catalog):
 )
 def test_live_type_comes_from_the_main_part_of_the_title(name, wanted, kept):
     rb = load_rulebook()
-    head = _main_part(name)
+    head = main_part(name)
     types = [t for t in parse_query(head, rb).product_types if t[1] == wanted]
     assert (bool(types) and not _is_accessory(head, rb, *types[0])) is kept

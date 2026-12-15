@@ -16,7 +16,7 @@ from .live.storepage import FetchError, Page, PageDetails, fetch_page, read_deta
 from .models import CertClaim, LinkCheckResponse, Listing, Product, Quantity, Weights
 from .rank import in_context
 from .rulebook import Rulebook, load_live_stores, normalize
-from .search import parse_query
+from .search import OTHER, parse_query
 
 if TYPE_CHECKING:
     from .live.websearch import LiveSearcher
@@ -32,6 +32,7 @@ LIVE_HOSTS = {
     **load_live_stores().hosts,
 }
 CACHE_SECONDS = 6 * 60 * 60
+MIN_PRICE = 5  # some stores list a placeholder price of ₹1
 
 NOT_SUPPORTED = "We can check Amazon.in, Flipkart, Nykaa and supported eco brand links for now, plus every product in our snapshot."
 UNREACHABLE = "We couldn't open that page just now. Please try again in a minute."
@@ -85,7 +86,7 @@ class LinkChecker:
     def _live_peers(self, product: Product) -> list[Product]:
         """Same-type products from a live search, so a pasted link gets alternatives even when the snapshot has none.
         Searched exactly as the site searches the type's name, so a warmed or earlier search is reused."""
-        if self.live is None or len(self.catalog.peers(product)) >= 3:
+        if self.live is None or (product.category, product.product_type) == OTHER or len(self.catalog.peers(product)) >= 3:
             return []
         phrase = product.product_type.replace("_", " ")
         kind = (product.category, product.product_type)
@@ -93,7 +94,7 @@ class LinkChecker:
         return [p for p in found if (p.category, p.product_type) == kind]
 
     def _live(self, url: str) -> tuple[Product | None, str | None]:
-        key = "link:" + url
+        key = "link2:" + url
         hit = self._cache.get(key)
         if hit is not None:
             return Product.model_validate(hit), None
@@ -142,7 +143,7 @@ _ACCESSORY_WORDS = frozenset(
 )
 
 
-def _main_part(name: str) -> str:
+def main_part(name: str) -> str:
     parts = [p for p in _TITLE_BREAK.split(name) if p and p.strip()]
     head = parts[0] if parts else name
     for extra in parts[1:]:  # "Godrej, 380 L Refrigerator": a brand alone is not the product
@@ -150,6 +151,33 @@ def _main_part(name: str) -> str:
             break
         head = f"{head} {extra}"
     return head
+
+
+# For products we have no type for: "Laptop Sleeve", "iPhone 15 Back Cover", "Coffee Mug".
+_EXTRA_ACCESSORY_WORDS = _ACCESSORY_WORDS | frozenset(
+    "mug cup sleeve skin sticker charger cable adapter adaptor protector guard glass strap battery table filter "
+    "maker machine grinder cleaner spray lace laces insole insoles toy keychain poster".split()
+)
+
+
+_CARRIERS = frozenset("desk stand table holder bag backpack case cover sleeve rack".split())
+
+
+def is_accessory_for(terms: str, head: str, name: str) -> bool:
+    """Whether a title names something for the searched product rather than the product itself."""
+    words = re.findall(r"\w+", normalize(head))
+    wanted = terms.split()
+    all_words = re.findall(r"\w+", normalize(name))
+    # "Adjustable Desk for Laptop"; "Swiss Military 15.6 Laptop with USB Port Backpack (Black, 25 L)"
+    if (_CARRIERS - set(wanted)).intersection([*words, *all_words[-1:]]) or (
+        {"backpack", "mug", "mugs", "candle", "candles"} - set(wanted)
+    ).intersection(all_words):
+        return True
+    at = max((i for i, w in enumerate(words) if w.rstrip("s") == wanted[-1].rstrip("s")), default=None)
+    if at is None:
+        return False
+    # "for"/"with" already ended the main part, so whatever follows the searched word is the real product.
+    return bool((_EXTRA_ACCESSORY_WORDS - set(wanted)).intersection(words[at + 1:]))
 
 
 def _is_accessory(head: str, rb: Rulebook, category: str, product_type: str) -> bool:
@@ -171,21 +199,21 @@ def build_live_product(
 ) -> tuple[Product | None, str | None]:
     """Parse a fetched store page into a Product, or return (None, reason)."""
     details, offer = read_details(page.html, page.url), read_offer(page.html, page.url)
-    if details is None or not offer.price:
+    if details is None or not offer.price or offer.price < MIN_PRICE:
         return None, NO_PRODUCT
     rb = catalog.rulebook
-    head = _main_part(details.name)
+    head = main_part(details.name)
     types = parse_query(head, rb, category_filter).product_types
-    if not types:
-        return None, f'We found "{details.name}", but we don\'t compare that kind of product yet.'
-    if allowed_types:
+    if not types and (not allowed_types or OTHER in allowed_types):
+        category, product_type = OTHER
+    elif allowed_types:
         matching = [t for t in types if t in allowed_types]
         if not matching:
             return None, f'"{details.name}" is a different product type.'
         category, product_type = matching[0]
     else:
         category, product_type = types[0]
-    if _is_accessory(head, rb, category, product_type):
+    if types and _is_accessory(head, rb, category, product_type):
         return None, f'"{details.name}" looks like an accessory, not a {product_type.replace("_", " ")} we compare.'
     store = live_store(page.url) or fallback_store
     if store is None:

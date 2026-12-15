@@ -22,6 +22,11 @@ _FILLER = frozenset(
 # Preference words (on top of every word used in claim phrases), e.g. "organic", "eco", "vegan".
 _PREFERENCE = frozenset("eco green certified herbal safe".split())
 FUZZY_THRESHOLD = 80
+SHORT_WORD_MATCH = 85  # short words are too easily "corrected" into others (sofa -> soap, toys -> Togs)
+GENERAL = "general"
+OTHER = (GENERAL, "other")  # (category, product_type) of a live product whose type we don't list
+# Who a product is for doesn't have to be in its name ("running shoes for men").
+_AUDIENCE = frozenset("men man mens women woman womens kids kid boys boy girls girl baby him her gift".split())
 
 # Budget and rating filters, read before anything else ("kajal under ₹300", "4+ stars", "between 200 and 500").
 _CUR = r"(?:rs\.?|inr|₹)"
@@ -125,6 +130,39 @@ def parse_query(q: str, rb: Rulebook, category: str | None = None) -> ParsedQuer
         category=detected, product_types=types, terms=terms,
         min_price=min_price, max_price=max_price, min_rating=min_rating, text=rest,
     )
+
+
+# Words stores use in a title instead of the one shoppers type ("Samsung Galaxy M35 5G" never says phone).
+_PHONE = frozenset("phone mobile smartphone iphone 5g 4g".split())
+_SHOES = frozenset("shoe shoes sneaker sneakers trainers".split())
+_EARPHONES = frozenset("earphones earphone earbuds headphones headphone headset tws".split())
+_SAME_THING = {
+    "phone": _PHONE, "mobile": _PHONE, "smartphone": _PHONE, "shoes": _SHOES, "sneakers": _SHOES,
+    "earphones": _EARPHONES, "earbuds": _EARPHONES, "headphones": _EARPHONES,
+}
+
+
+def _has_word(word: str, text_words: list[str]) -> bool:
+    if not _SAME_THING.get(word, frozenset()).isdisjoint(text_words):
+        return True
+    return any(
+        t == word or t.rstrip("s") == word.rstrip("s") or (len(word) >= 5 and fuzz.ratio(word, t) >= 88)
+        for t in text_words
+    )
+
+
+def names_product(terms: str, head: str, name: str) -> bool:
+    """Whether a product is what the shopper typed, for searches we have no product type for: the last word
+    ("shoes" in "running shoes") must be in the main part of its title, the others anywhere in it."""
+    words = [w for w in terms.split() if w not in _AUDIENCE] or terms.split()
+    if not words:
+        return False
+    head_words, name_words = (re.findall(r"\w+", normalize(t)) for t in (head, name))
+    # Some stores end a long title with the type instead: "Acer Aspire 3 - (8 GB/512 GB SSD) Thin and Light Laptop".
+    in_title = _has_word(words[-1], head_words) or (
+        len(name_words) >= 8 and "for" not in name_words and _has_word(words[-1], name_words[-1:])
+    )
+    return in_title and all(_has_word(w, name_words) for w in words[:-1])
 
 
 def find_products(catalog: Catalog, parsed: ParsedQuery) -> list[Product]:
@@ -252,7 +290,7 @@ def suggest_correction(q: str, rb: Rulebook, catalog: Catalog, category: str | N
     parsed = parse_query(q, rb, category)
     if parsed.terms:
         best_syn = max(norm_syns.keys(), key=lambda s: fuzz.ratio(parsed.terms, s), default="")
-        if best_syn and fuzz.ratio(parsed.terms, best_syn) >= 74:
+        if best_syn and fuzz.ratio(parsed.terms, best_syn) >= (74 if len(parsed.terms) >= 5 else SHORT_WORD_MATCH):
             prefix = [w for w in words if w in (_PREFERENCE | rb.claim_words)]
             candidate = " ".join([*prefix, norm_syns[best_syn]]).strip()
             if candidate and candidate != norm_q:
@@ -270,7 +308,7 @@ def suggest_correction(q: str, rb: Rulebook, catalog: Catalog, category: str | N
             key=lambda kw: fuzz.ratio(w, kw),
             default="",
         )
-        if best_word and fuzz.ratio(w, best_word) >= 75:
+        if best_word and fuzz.ratio(w, best_word) >= (75 if len(w) >= 5 else SHORT_WORD_MATCH):
             corrected_tokens.append(best_word)
             changed = True
         else:
@@ -282,7 +320,7 @@ def suggest_correction(q: str, rb: Rulebook, catalog: Catalog, category: str | N
     if candidate == norm_q:
         return None
     reparsed = parse_query(candidate, rb, category)
-    if reparsed.product_types or find_products(catalog, reparsed):
+    if reparsed.product_types or (find_products(catalog, reparsed) and fuzz.ratio(norm_q, candidate) >= 85):
         return candidate
     return None
 
@@ -333,8 +371,8 @@ def run_search(
         elif filtered:
             message = "No matching products in that price or rating range right now. Try widening it."
         elif live is not None and not effective_parsed.product_types:
-            areas = ", ".join(c.label.lower() for c in catalog.rulebook.categories.values())
-            message = f'We couldn\'t find that. Clover compares {areas}: try "bamboo toothbrush" or "5 star ac".'
+            areas = ", ".join(c.label.lower() for c in catalog.rulebook.categories.values() if c.id != GENERAL)
+            message = f'We couldn\'t find that in the stores we read just now. Clover knows {areas} best: try "bamboo toothbrush" or "5 star ac".'
         elif live is not None:
             message = "No matching products found in our snapshot or live stores right now."
         else:

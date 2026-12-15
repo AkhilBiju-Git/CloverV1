@@ -1,5 +1,6 @@
 import json
 
+import pytest
 from factories import eyeliners, make_product, offline
 from fastapi.testclient import TestClient
 
@@ -189,7 +190,7 @@ def test_off_topic_search_says_what_clover_covers(catalog_of):
     catalog = catalog_of(*eyeliners())
     res = run_search(catalog, "iphone", None, Weights(), 10, live=LiveSearcher.offline(catalog))
     assert not res.results
-    assert "Clover compares" in res.message and "appliances" in res.message
+    assert "Clover knows" in res.message and "appliances" in res.message
 
 
 def test_live_link_check_suggests_live_alternatives_of_the_same_type(catalog_of):
@@ -207,3 +208,33 @@ def test_live_link_check_suggests_live_alternatives_of_the_same_type(catalog_of)
     result = LinkChecker(catalog, fetch=fetch, live=live).check(pasted, Weights())
     assert result.source == "live"
     assert {a.name for a in result.alternatives} == {"GreenBrush Bamboo Toothbrush", "Leafy Toothbrush Soft"}
+
+
+def _search_titles(catalog, query, titles, brand="Acme"):
+    """Names a live search keeps, given these store page titles."""
+    pages = {}
+    for i, title in enumerate(titles):
+        url = f"https://www.nykaa.com/item/p/{3000 + i}"
+        pages[url] = Page(url=url, html=jsonld_page(title, brand, 100 + i))
+    live = LiveSearcher(catalog, fetch=lambda url, **kw: pages[url], discover=lambda *a, **kw: list(pages))
+    return {r.name for r in run_search(catalog, query, None, Weights(), 10, live=live).results}
+
+
+@pytest.mark.parametrize("query, kept, dropped", [
+    ("coffee", ["Sleepy Owl Instant Coffee"], ["Organic Coffee Soap", "Ceramic Coffee Mug", "Cold Brew Coffee - Scented Candle", "Under Eye Repair Cream"]),
+    ("laptop", ["HP 15 Laptop, 16 GB RAM", "Acer Aspire 3 Core i3 - (8 GB/512 GB SSD) Thin and Light Laptop"], ["Canvas Laptop Bag", "Wood Laptop Stand", "Phone Holder for Laptop",
+      "Swiss Military 15.6 Laptop with USB Port and Anti Theft Pocket, 15L Backpack (Black, 25 L)"]),
+    ("samsung phone", ["Samsung Galaxy M35 5G (Blue, 128 GB)"], ["Samsung Galaxy M35 5G Back Cover", "Samsung Soundbar"]),
+    ("chocolate", ["Amul Dark Chocolate"], ["Swiss Beauty Softy Contour - Chocolate"]),
+    ("protein powder", ["Whey Protein Powder 1 kg"], ["Certified Organic Brightening Enzyme Powder"]),
+    ("running shoes for men", ["Campus Running Shoe"], ["Cotton Socks for Running Shoes", "Leather Office Shoe"]),
+    ("face serum", ["Vitamin C Face Serum"], ["Gentle Face Wash"]),
+    ("ice cream", ["Vanilla Ice Cream"], ["Cold Cream"]),
+])
+def test_any_product_can_be_searched_but_only_by_name(catalog_of, query, kept, dropped):
+    assert _search_titles(catalog_of(*eyeliners()), query, kept + dropped) == set(kept)
+
+
+def test_ingredient_searches_still_find_the_products_we_know(catalog_of):
+    catalog = catalog_of(*eyeliners())
+    assert _search_titles(catalog, "neem", ["Neem Face Wash", "Rose Soap"]) == {"Neem Face Wash"}

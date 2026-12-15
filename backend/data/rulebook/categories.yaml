@@ -18,6 +18,10 @@ makeup:
     blush: [blush, blusher]
     nail_polish: [nail polish, nail paint, nail enamel]
     primer: [primer]
+    lip_gloss: [lip gloss]
+    eyeshadow: [eyeshadow, eye shadow]
+    highlighter: [face highlighter]
+    makeup_remover: [makeup remover, micellar water]
 
 personal_care:
   label: Personal Care
@@ -38,6 +42,21 @@ personal_care:
     menstrual_cup: [menstrual cup]
     diaper: [diaper, diapers, nappy, nappies]
     baby_wipes: [baby wipes, wet wipes, wipes]
+    face_serum: [face serum, serum]
+    hair_serum: [hair serum]
+    toner: [toner, face toner, face mist]
+    face_mask: [face mask, sheet mask, face pack]
+    scrub: [face scrub, body scrub]
+    perfume: [perfume, eau de parfum, eau de toilette, cologne]
+    hair_mask: [hair mask]
+    hair_color: [hair color, hair colour, hair dye, henna]
+    face_oil: [face oil]
+    body_oil: [body oil, massage oil]
+    shaving_cream: [shaving cream, shaving foam, shaving gel]
+    razor: [razor, razors]
+    mouthwash: [mouthwash, mouth wash]
+    hand_sanitizer: [hand sanitizer, hand sanitiser, sanitizer, sanitiser]
+    body_powder: [talcum powder, body powder, baby powder]
 
 home_cleaning:
   label: Home Cleaning
@@ -89,3 +108,14 @@ appliances:
     microwave: [microwave, oven]
     television: [tv, television]
     water_purifier: [water purifier, ro purifier]
+    mixer_grinder: [mixer grinder, juicer mixer grinder]
+    electric_kettle: [electric kettle]
+    air_purifier: [air purifier]
+    air_cooler: [air cooler]
+
+# Anything else a shopper searches for: matched by name only (see OTHER in search.py), and no certification earns
+# points. Types listed here are phrases that a type above would misread ("ice cream" is not a cream).
+general:
+  label: Other products
+  product_types:
+    ice_cream: [ice cream]
